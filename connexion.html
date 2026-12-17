@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Yodel - Tableau de bord</title>
+
+    <!-- Icônes Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        :root {
+            --marron-fonce: #2b160f;
+            --marron-noir: #3a1d14;
+            --marron: #5c2d1f;
+            --marron-clair: #96644f;
+            --creme: #faf5f1;
+            --blanc: #ffffff;
+            --texte: #33211b;
+            --texte-secondaire: #765f55;
+            --bordure: #e4d3c8;
+            --rouge: #b9574c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: Arial, Helvetica, sans-serif; background: var(--creme); color: var(--texte); }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+
+        .app { display: flex; width: 90%; max-width: 1200px; margin: auto; min-height: 70vh; }
+        .nav-links { flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 255px; min-height: 0;
+            background: var(--marron-fonce); color: var(--blanc);
+            padding: 28px 18px;
+            display: flex; flex-direction: column;
+            position: sticky; top: 0; align-self: flex-start; height: 100vh; flex-shrink: 0; z-index: 100;
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; padding: 0 10px 30px; }
+        .logo-icon {
+            width: 43px; height: 43px; border-radius: 12px;
+            background: var(--blanc); color: var(--marron);
+            display: flex; align-items: center; justify-content: center; font-size: 19px;
+        }
+        .logo h1 { font-size: 23px; letter-spacing: -0.5px; }
+        .logo-accent { font-style: normal; color: #ff8c1a; }
+        .logo span { display: block; margin-top: 2px; color: #cbb4a8; font-size: 11px; }
+
+        .menu { display: flex; flex-direction: column; gap: 6px; }
+        .menu-item {
+            min-height: 48px; padding: 0 14px; border-radius: 11px;
+            display: flex; align-items: center; gap: 13px;
+            color: #d8c6bd; font-size: 14px; transition: 0.25s; cursor: pointer;
+        }
+        .menu-item i { width: 19px; text-align: center; }
+        .menu-item:hover { background: rgba(255, 255, 255, 0.08); color: var(--blanc); }
+        .menu-item.active { background: var(--blanc); color: var(--marron); font-weight: 600; }
+
+        .sidebar-bottom {
+            margin-top: auto; padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .logout { color: #c99f91; }
+
+        /* MAIN */
+        .main { flex: 1; min-width: 0; }
+
+        .topbar {
+            height: 82px; padding: 0 38px;
+            background: var(--blanc); border-bottom: 1px solid var(--bordure);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .page-title span { font-size: 12px; color: var(--texte-secondaire); }
+        .page-title h2 { margin-top: 3px; font-size: 21px; font-weight: 700; }
+
+        .topbar-right { display: flex; align-items: center; gap: 24px; }
+        .notification-btn {
+            position: relative; width: 40px; height: 40px;
+            border: 1px solid var(--bordure); border-radius: 50%;
+            background: var(--blanc); color: var(--marron); cursor: pointer;
+        }
+        .notification-btn span {
+            position: absolute; top: -3px; right: -2px;
+            width: 17px; height: 17px; border-radius: 50%;
+            background: var(--rouge); color: white; font-size: 9px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .mobile-menu { display: none; }
+
+        /* SECTIONS */
+        .content { padding: 32px 38px; }
+        .page { display: none; }
+        .page.active { display: block; animation: apparition 0.3s ease; }
+
+        @keyframes apparition {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+        .card {
+            background: var(--blanc); border: 1px solid var(--bordure);
+            border-radius: 14px; padding: 20px;
+        }
+        .card small { color: var(--texte-secondaire); font-size: 12px; }
+        .card strong { display: block; margin-top: 8px; font-size: 28px; color: var(--marron); }
+
+        .box {
+            background: var(--blanc); border: 1px solid var(--bordure);
+            border-radius: 14px; padding: 22px;
+        }
+        .box h3 { margin-bottom: 14px; font-size: 16px; }
+        .box p { color: var(--texte-secondaire); font-size: 14px; line-height: 1.6; }
+
+        .liste { list-style: none; }
+        .liste li {
+            padding: 12px 0; border-bottom: 1px solid var(--bordure);
+            font-size: 14px; display: flex; justify-content: space-between; gap: 10px;
+        }
+        .liste li:last-child { border-bottom: none; }
+        .liste li span { color: var(--texte-secondaire); font-size: 12px; white-space: nowrap; }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .sidebar { display: none; }
+            .main { width: 100%; margin-left: 0; }
+            .topbar { height: 70px; padding: 0 18px; justify-content: flex-start; }
+            .mobile-menu { display: block; margin-right: 15px; color: var(--marron); font-size: 19px; }
+            .topbar-right { margin-left: auto; gap: 10px; }
+            .page-title span { display: none; }
+            .page-title h2 { font-size: 18px; }
+            .content { padding: 20px 18px; }
+        }
+
+        /* FONCTIONNALITES */
+        .box + .box { margin-top: 18px; }
+        details.box > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+        details.box > summary::-webkit-details-marker { display: none; }
+        details.box > summary::before { content: "+"; width: 24px; height: 24px; border-radius: 50%; background: var(--marron); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        details.box[open] > summary::before { content: "−"; }
+        details.box > summary h3 { margin: 0; }
+        details.box[open] > summary { margin-bottom: 14px; }
+        .form { display: flex; gap: 10px; flex-wrap: wrap; }
+        .form input, .form select { flex: 1; min-width: 160px; padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; font: inherit; background: #fff; }
+        .btn { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--marron); color: #fff; cursor: pointer; font-size: 14px; }
+        .btn:hover { background: var(--marron-clair); }
+        .btn.sec { background: #fff; color: var(--marron); border: 1px solid var(--bordure); }
+        .btn.danger { background: var(--rouge); }
+        .btn.mini { padding: 5px 10px; font-size: 12px; }
+        .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+        .liste li { align-items: center; }
+        .liste li.unread { font-weight: 700; }
+        .tag { padding: 2px 8px; border-radius: 20px; font-size: 11px; background: #e8f3ea; color: #2f6b3a; }
+        .tag.off { background: #f3e4e1; color: var(--rouge); }
+        .tag.cours { background: #f6ecd5; color: #8a6414; }
+        .vide { color: var(--texte-secondaire); font-size: 14px; padding: 8px 0; }
+        .titre-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+        .titre-box h3 { margin: 0; }
+        @media (max-width: 700px) { .sidebar.open { display: flex; position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; } }
+
+        /* ANIMATIONS & STYLE GLOBAL */
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 90% 0%, rgba(150,100,79,.10), transparent 28%),
+                linear-gradient(180deg, #fbf7f4 0%, #f6eee9 100%);
+        }
+
+        .app {
+            width: 100%;
+            max-width: none;
+            min-height: 100vh;
+            margin: 0;
+            align-items: stretch;
+        }
+
+        /* En-tête harmonisé avec le reste du site (visible pendant la connexion) */
+        .site-header {
+            background: var(--marron-fonce);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1200;
+        }
+
+        .navbar {
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .logo-header {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blanc);
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+
+        .logo-header span {
+            color: #d7a88e;
+        }
+
+        .site-header .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .site-header .nav-links a {
+            color: #ead8cc;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .site-header .nav-links a:hover,
+        .site-header .nav-links a.active {
+            color: var(--blanc);
+        }
+
+        .nav-login {
+            background: var(--blanc);
+            color: var(--marron-fonce) !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .nav-login:hover {
+            background: darkorange;
+        }
+
+        /* Écran de connexion */
+        .login { 
+            position: fixed; 
+            inset: 75px 0 0 0; 
+            z-index: 500; 
+            background: linear-gradient(135deg, var(--marron-fonce), var(--marron)); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+            pointer-events: none;
+        }
+        .login[style*="display: flex"] {
+            pointer-events: auto;
+        }
+        .login-box { 
+            background: #fff; 
+            border-radius: 18px; 
+            padding: 32px; 
+            width: 100%; 
+            max-width: 380px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            text-align: center; 
+            pointer-events: auto;
+        }
+        .login-box .logo-icon { margin: 0 auto; background: var(--creme); }
+        .login-box h2 { font-size: 28px; color: var(--marron); }
+        .login-box p { color: var(--texte-secondaire); font-size: 14px; }
+        .login-box input { padding: 12px; border: 1px solid var(--bordure); border-radius: 10px; font: inherit; }
+        .err { color: var(--rouge); font-size: 13px; min-height: 16px; }
+        .demo { font-size: 11px; color: var(--texte-secondaire); line-height: 1.7; }
+        /* Le bas de la barre (Paramètres, Déconnexion) reste toujours visible : seul le menu défile si l'écran est petit */
+        .sidebar .menu { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+        .sidebar .sidebar-bottom { flex-shrink: 0; }
+        /* Menu compact : tous les liens tiennent à l'écran sans barre de défilement (les hauteurs s'adaptent à la fenêtre) */
+        .sidebar { padding-top: clamp(12px, 2.4vh, 28px); padding-bottom: clamp(12px, 2.4vh, 28px); }
+        .sidebar .logo { padding-bottom: clamp(10px, 2.6vh, 30px); }
+        .sidebar .menu { gap: clamp(2px, .55vh, 6px); scrollbar-width: none; -ms-overflow-style: none; }
+        .sidebar .menu::-webkit-scrollbar { display: none; }
+        .sidebar .menu-item { min-height: clamp(32px, 5vh, 48px); }
+        .sidebar .sidebar-bottom { padding-top: clamp(8px, 1.8vh, 20px); gap: clamp(2px, .5vh, 5px); }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+            background: var(--marron); color: #fff; font-size: 14px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar.grand { width: 64px; height: 64px; font-size: 22px; }
+        .profil-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .profil-head h3 { margin: 0 0 4px; font-size: 18px; }
+        .profil-head p { margin: 0; }
+        .champ { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--texte-secondaire); }
+        .champ input { width: 100%; }
+        .champ input:disabled { background: var(--creme); }
+        .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+        .grid2 .box { margin: 0; }
+        .d-accueil { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .d-accueil h3 { margin: 0 0 4px; }
+        .d-accueil .sub { color: var(--texte-secondaire); font-size: 13px; }
+        .bar { margin-bottom: 12px; }
+        .bar-l { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+        .bar-t { height: 8px; background: var(--creme); border-radius: 8px; overflow: hidden; }
+        .bar-t i { display: block; height: 100%; background: var(--marron-clair); border-radius: 8px; transition: width 0.6s; }
+        .droits { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .droits th, .droits td { padding: 10px; border-bottom: 1px solid var(--bordure); text-align: center; }
+        .droits th:first-child, .droits td:first-child { text-align: left; }
+        .liste li { flex-wrap: wrap; }
+        .li-main { flex: 1; min-width: 220px; }
+        .sub { font-size: 12px; color: var(--texte-secondaire); margin-top: 4px; font-weight: 400; }
+        .hl { font-size: 12px; color: var(--texte-secondaire); padding: 3px 0; font-weight: 400; }
+        details { margin-top: 6px; font-size: 12px; }
+        summary { cursor: pointer; color: var(--marron-clair); }
+        .aide { font-size: 12px; color: var(--texte-secondaire); margin-top: 8px; }
+        .mini-sel { padding: 5px 8px; border: 1px solid var(--bordure); border-radius: 8px; font: inherit; font-size: 12px; background: #fff; }
+        #t-aff { min-height: 92px; }
+        .e-horloge { font-size: 36px; font-weight: 700; color: var(--marron); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+        .e-date { font-size: 13px; color: var(--texte-secondaire); text-transform: capitalize; margin-bottom: 12px; }
+        .box h3 + .liste { margin-top: 4px; }
+        .e-sous { margin: 20px 0 4px; font-size: 14px; }
+        .tag.occ { background: #e3ebf5; color: #2c5282; }
+        .box .e-alerte { margin: 0 0 6px; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: #f3e4e1; color: var(--rouge); }
+        .box .e-alerte.ok { background: #e8f3ea; color: #2f6b3a; }
+        /* Rien n'est visible tant que la session n'est pas vérifiée (évite le flash de l'écran de connexion à l'actualisation) */
+        body:not(.pret) #login, body:not(.pret) #site-header, body:not(.pret) .app { visibility: hidden; }
+    </style>
+    <style id="yodel-animations">
+/* Yodel - animations de l'écran de connexion (connexion.html).
+   Volontairement limité à l'écran de connexion et à l'en-tête : le tableau de bord n'est pas modifié. */
+
+/* En-tête : soulignement animé des liens */
+.site-header .nav-links a:not(.nav-login) { position: relative; }
+.site-header .nav-links a:not(.nav-login)::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: #d7a88e; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.site-header .nav-links a:not(.nav-login):hover::after { transform: scaleX(1); }
+
+/* Fond : dégradé qui ondule + bulles lumineuses */
+.login {
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%;
+    animation: degrade 16s ease-in-out infinite;
+}
+.login::before, .login::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.login::before { width: 440px; height: 440px; right: -120px; top: -140px; background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%); animation: orbe 9s ease-in-out infinite; }
+.login::after { width: 320px; height: 320px; left: -90px; bottom: -110px; background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%); animation: orbe 12s ease-in-out infinite reverse; }
+
+/* Carte : entrée en douceur, puis les éléments apparaissent l'un après l'autre */
+.login-box { position: relative; z-index: 1; box-shadow: 0 25px 60px rgba(0, 0, 0, .3); animation: carte .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+.login-box > * { animation: apparait .6s ease backwards; }
+.login-box > *:nth-child(1) { animation-delay: .15s; }
+.login-box > *:nth-child(2) { animation-delay: .22s; }
+.login-box > *:nth-child(3) { animation-delay: .29s; }
+.login-box > *:nth-child(4) { animation-delay: .36s; }
+.login-box > *:nth-child(5) { animation-delay: .43s; }
+.login-box > *:nth-child(6) { animation-delay: .5s; }
+.login-box > *:nth-child(7) { animation-delay: .57s; }
+.login-box > *:nth-child(8) { animation-delay: .64s; }
+.login-box > *:nth-child(9) { animation-delay: .71s; }
+.login-box .logo-icon { animation: flotte 5s ease-in-out infinite; }
+
+/* Champs et bouton */
+.login-box input { transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.login-box input:focus { outline: none; border-color: var(--marron); box-shadow: 0 0 0 3px rgba(92, 45, 31, .12); transform: translateY(-1px); }
+.login-box .btn { position: relative; overflow: hidden; transition: background .3s ease, transform .3s ease; }
+.login-box .btn:hover { transform: translateY(-2px); }
+.login-box .btn::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.login-box .btn:hover::after { left: 130%; }
+.login-box .err:not(:empty) { animation: secoue .45s ease; }
+
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes orbe { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-40px, 30px) scale(1.12); } }
+@keyframes carte { from { opacity: 0; transform: translateY(34px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes secoue { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Système réglé sur « réduire les animations » : on garde les apparitions en fondu, on coupe les mouvements décoratifs */
+@media (prefers-reduced-motion: reduce) {
+    .login, .login::before, .login::after, .login-box .logo-icon, .login-box .err:not(:empty) { animation: none; }
+    .login-box { animation-name: apparaitDoux; }
+    .login-box > * { animation-name: apparaitDoux; }
+    .login-box input:focus, .login-box .btn:hover { transform: none; }
+}
+@keyframes apparaitDoux { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================= ENTETE ================= -->
+<header class="site-header" id="site-header">
+    <div class="container navbar">
+        <a href="./index.html" class="logo-header">
+            Yo<span>del</span>
+        </a>
+        <nav class="nav-links">
+            <a href="./index.html">Accueil</a>
+            <a href="./propos.html">À propos</a>
+            <a href="./contact.html">Contact</a>
+            <a href="./connexion.html" class="nav-login active">Connexion</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ================= CONNEXION ================= -->
+<div id="login" class="login">
+    <div class="login-box">
+        <div class="logo-icon"><i class="fa-solid fa-hotel"></i></div>
+        <h2>Yo<em class="logo-accent">del</em></h2>
+        <p>Connectez-vous pour continuer</p>
+        <input id="l-email" type="email" placeholder="Email">
+        <input id="l-mdp" type="password" placeholder="Mot de passe">
+        <!-- Lien Mot de passe oublié -->
+        <div style="text-align: right; margin-top: -6px;">
+            <a href="./reconnexion.html" id="forgot-password" style="font-size: 12px; color: var(--marron-clair); text-decoration: underline;">Mot de passe oublié ?</a>
+        </div>
+        <button class="btn" data-act="login">Se connecter</button>
+        <div id="l-err" class="err"></div>
+    </div>
+</div>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"><i class="fa-solid fa-hotel"></i></div>
+            <div>
+                <h1>Yo<em class="logo-accent">del</em></h1>
+                <span id="hotel-label">Gestion hôtelière</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <a href="#" class="menu-item active" data-page="dashboard" data-titre="Vue générale|Tableau de bord"><i class="fa-solid fa-chart-pie"></i><span>Tableau de bord</span></a>
+            <a href="#" class="menu-item" data-page="taches" data-titre="Suivi|Tâches"><i class="fa-solid fa-list-check"></i><span>Tâches</span></a>
+            <a href="#" class="menu-item" data-page="planning" data-titre="Calendrier|Planning"><i class="fa-solid fa-calendar-days"></i><span>Planning</span></a>
+            <a href="#" class="menu-item" data-page="emargement" data-titre="Présence|Émargement"><i class="fa-solid fa-user-clock"></i><span>Émargement</span></a>
+            <a href="#" class="menu-item" data-page="chambres" data-titre="Hébergement|Chambres"><i class="fa-solid fa-bed"></i><span>Chambres</span></a>
+            <a href="#" class="menu-item" data-page="historique" data-titre="Suivi|Historique"><i class="fa-solid fa-clock-rotate-left"></i><span>Historique</span></a>
+            <a href="#" class="menu-item" data-page="utilisateurs" data-titre="Administration|Utilisateurs"><i class="fa-solid fa-users"></i><span>Utilisateurs</span></a>
+            <a href="#" class="menu-item" data-page="employes" data-titre="Équipe|Employés"><i class="fa-solid fa-id-badge"></i><span>Employés</span></a>
+            <a href="#" class="menu-item" data-page="services" data-titre="Organisation|Services"><i class="fa-solid fa-building"></i><span>Services</span></a>
+            <a href="#" class="menu-item" data-page="roles" data-titre="Administration|Rôles et droits"><i class="fa-solid fa-user-shield"></i><span>Rôles</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="menu-item" data-page="profil" data-titre="Mon compte|Profil"><i class="fa-solid fa-user"></i><span>Profil</span></a>
+            <a href="#" class="menu-item" data-page="parametres" data-titre="Configuration|Paramètres"><i class="fa-solid fa-gear"></i><span>Paramètres</span></a>
+            <a href="#" class="menu-item logout" id="logout"><i class="fa-solid fa-right-from-bracket"></i><span>Déconnexion</span></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="mobile-menu"><i class="fa-solid fa-bars"></i></div>
+            <div class="page-title">
+                <span id="page-sous-titre">Vue générale</span>
+                <h2 id="page-titre">Tableau de bord</h2>
+            </div>
+            <div class="topbar-right">
+                <button class="notification-btn" id="bell" data-goto="notifications" aria-label="Notifications">
+                    <i class="fa-solid fa-bell"></i><span id="badge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- TABLEAU DE BORD -->
+            <section class="page active" id="dashboard">
+                <div class="box d-accueil" id="d-accueil"></div>
+                <div class="cards" id="stats"></div>
+                <div class="grid2">
+                    <div class="box"><h3 id="d-t1"></h3><div id="d-b1"></div></div>
+                    <div class="box"><h3 id="d-t2"></h3><div id="d-b2"></div></div>
+                </div>
+                <div class="box" id="d-listebox"><h3 id="d-t3"></h3><ul class="liste" id="d-l3"></ul></div>
+            </section>
+
+            <!-- TACHES -->
+            <section class="page" id="taches">
+                <details class="box" id="t-formbox">
+                    <summary><h3 id="t-formtitre">Nouvelle tâche</h3></summary>
+                    <div class="form">
+                        <input id="t-titre" placeholder="Intitulé de la tâche">
+                        <select id="t-service"></select>
+                        <select id="t-prio"><option>Faible</option><option selected>Normale</option><option>Haute</option><option>Urgente</option></select>
+                        <input id="t-ech" type="date" title="Échéance">
+                        <select id="t-chambre" title="Chambre concernée (optionnel)"></select>
+                    </div>
+                    <div class="form" style="margin-top:10px">
+                        <select id="t-aff" multiple size="4"></select>
+                        <button class="btn" id="t-save" data-act="saveT">Créer</button>
+                        <button class="btn sec" id="t-cancel" data-act="cancelT" style="display:none">Annuler</button>
+                    </div>
+                    <p class="aide">Affectation : Ctrl (ou Cmd) + clic pour choisir plusieurs employés.</p>
+                </details>
+                <div class="box">
+                    <h3>Tâches</h3>
+                    <div class="form" id="t-filtres" style="margin-bottom:12px">
+                        <input id="f-q" placeholder="Rechercher une tâche…">
+                        <select id="f-statut"><option value="">Tous les statuts</option><option>À faire</option><option>En cours</option><option>Terminée</option><option>Validée</option></select>
+                        <select id="f-service"></select>
+                        <select id="f-prio"><option value="">Toutes priorités</option><option>Faible</option><option>Normale</option><option>Haute</option><option>Urgente</option></select>
+                        <select id="f-user"></select>
+                        <select id="f-chambre"></select>
+                    </div>
+                    <ul class="liste" id="t-list"></ul>
+                </div>
+            </section>
+
+            <!-- PLANNING -->
+            <section class="page" id="planning">
+                <div class="box">
+                    <h3>Planning des échéances</h3>
+                    <p>Vue d'ensemble des tâches planifiées et de leurs échéances à venir.</p>
+                    <ul class="liste" id="planning-list" style="margin-top: 15px;"></ul>
+                </div>
+            </section>
+
+            <!-- EMARGEMENT -->
+            <section class="page" id="emargement">
+                <div class="box" id="e-moi-box">
+                    <h3>Mon émargement</h3>
+                    <div class="e-horloge" id="e-horloge"></div>
+                    <div class="e-date" id="e-date"></div>
+                    <p id="e-statut"></p>
+                    <div class="form" style="margin-top:14px"><button class="btn" id="e-btn" data-act="emarger"></button></div>
+                    <p class="aide">L'heure enregistrée est celle du serveur.</p>
+                </div>
+                <div class="box" id="e-hist-box">
+                    <h3>Mes derniers émargements</h3>
+                    <ul class="liste" id="e-hist"></ul>
+                </div>
+                <div class="box" id="e-pres-box">
+                    <div class="titre-box"><h3>Présences</h3><input type="date" id="e-jour" class="mini-sel" data-act="chargerPresences" aria-label="Jour"></div>
+                    <p class="e-alerte" id="e-retards" style="display:none"></p>
+                    <h4 class="e-sous" id="e-pres-titre">Présents</h4>
+                    <ul class="liste" id="e-pres"></ul>
+                    <h4 class="e-sous" id="e-abs-titre">Non émargés</h4>
+                    <ul class="liste" id="e-abs"></ul>
+                </div>
+            </section>
+
+            <!-- PROFIL -->
+            <section class="page" id="profil">
+                <div class="box">
+                    <div class="profil-head">
+                        <div class="avatar grand" id="prof-avatar"></div>
+                        <div>
+                            <h3 id="prof-titre"></h3><p id="prof-meta"></p>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                                <input type="file" id="prof-photo" accept="image/jpeg,image/png,image/webp" data-act="envoyerPhoto" hidden>
+                                <button class="btn" type="button" data-act="choisirPhoto">Changer la photo</button>
+                                <button class="btn danger" type="button" id="prof-photo-suppr" data-act="supprPhoto">Supprimer</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form">
+                        <label class="champ">Nom complet<input id="prof-nom" placeholder="Nom complet" autocomplete="name"></label>
+                        <label class="champ">Adresse email<input id="prof-email" type="email" placeholder="Email" autocomplete="off"></label>
+                        <label class="champ">Mot de passe actuel (requis pour changer l'email)<input id="prof-mdp-actuel" type="password" placeholder="Mot de passe actuel" autocomplete="new-password"></label>
+                    </div>
+                    <div class="form" style="margin-top:12px"><button class="btn" data-act="saveProfil">Enregistrer les modifications</button></div>
+                </div>
+                <div class="box">
+                    <h3>Changer mon mot de passe</h3>
+                    <div class="form">
+                        <label class="champ">Mot de passe actuel<input id="prof-mdp-old" type="password" placeholder="Mot de passe actuel" autocomplete="new-password"></label>
+                        <label class="champ">Nouveau mot de passe<input id="prof-mdp" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password"></label>
+                        <label class="champ">Confirmer le nouveau mot de passe<input id="prof-mdp2" type="password" placeholder="Confirmer" autocomplete="new-password"></label>
+                    </div>
+                    <div class="form" style="margin-top:12px"><button class="btn" data-act="saveMdp">Changer le mot de passe</button></div>
+                </div>
+            </section>
+
+            <!-- UTILISATEURS -->
+            <section class="page" id="utilisateurs">
+                <details class="box" id="u-formbox">
+                    <summary><h3 id="u-formtitre">Nouvel utilisateur</h3></summary>
+                    <div class="form">
+                        <input id="u-nom" placeholder="Nom complet">
+                        <input id="u-email" type="email" placeholder="Email">
+                        <select id="u-role"></select>
+                        <select id="u-service"></select>
+                    </div>
+                    <p class="aide" style="margin-top:10px">Le mot de passe n'est pas défini par l'administrateur : à la création, l'utilisateur reçoit un lien par e-mail pour le choisir lui-même.</p>
+                    <div id="u-emp-bloc" style="display:none">
+                        <h4 style="margin:20px 0 4px;font-size:14px">Fiche employé</h4>
+                        <p class="aide" style="margin-bottom:10px">Enregistrée dans la table des employés. Le matricule est généré automatiquement.</p>
+                        <div class="form">
+                            <label class="champ">Poste<input id="u-emp-poste" maxlength="100" placeholder="Ex : Femme de chambre"></label>
+                            <label class="champ">Type de contrat<select id="u-emp-contrat"></select></label>
+                            <label class="champ">Date d'embauche<input id="u-emp-debut" type="date"></label>
+                            <label class="champ">Fin de contrat<input id="u-emp-fin" type="date"></label>
+                        </div>
+                        <div class="form" style="margin-top:10px">
+                            <label class="champ">Contact d'urgence (nom)<input id="u-emp-urg-nom" maxlength="100"></label>
+                            <label class="champ">Contact d'urgence (téléphone)<input id="u-emp-urg-tel" type="tel" maxlength="30"></label>
+                        </div>
+                    </div>
+                    <div id="u-dossier-bloc">
+                    <h4 style="margin:20px 0 4px;font-size:14px">Informations personnelles et pièce d'identité</h4>
+                    <p class="aide" style="margin-bottom:10px">Facultatif. Visible uniquement par l'administrateur ; le numéro de pièce est chiffré dans la base de données.</p>
+                    <div class="form">
+                        <label class="champ">Téléphone<input id="u-tel" type="tel" maxlength="30" placeholder="Ex : +225 07 00 00 00 00"></label>
+                        <label class="champ">Date de naissance<input id="u-naiss" type="date"></label>
+                        <label class="champ">Nationalité<input id="u-nat" maxlength="60" placeholder="Ex : Ivoirienne"></label>
+                        <label class="champ">Adresse<input id="u-adr" maxlength="255" placeholder="Quartier, ville"></label>
+                    </div>
+                    <div class="form" style="margin-top:10px">
+                        <label class="champ">Type de pièce<select id="u-piece-type"></select></label>
+                        <label class="champ">Numéro de la pièce<input id="u-piece-num" maxlength="50" autocomplete="off"></label>
+                        <label class="champ">Date d'expiration<input id="u-piece-exp" type="date"></label>
+                    </div>
+                    </div>
+                    <div class="form" style="margin-top:14px">
+                        <button class="btn" id="u-save" data-act="saveU">Créer</button>
+                        <button class="btn sec" id="u-cancel" data-act="cancelU" style="display:none">Annuler</button>
+                    </div>
+                </details>
+                <div class="box"><h3>Utilisateurs</h3><ul class="liste" id="u-list"></ul></div>
+            </section>
+
+            <!-- EMPLOYÉS (lecture seule : uniquement les comptes dont le rôle est « Employé ») -->
+            <section class="page" id="employes">
+                <div class="box">
+                    <h3>Employés <span class="tag" id="e-count"></span></h3>
+                    <div class="form" style="margin:12px 0">
+                        <input id="e-search" placeholder="Rechercher un employé ou un service" autocomplete="off">
+                    </div>
+                    <ul class="liste" id="e-list"></ul>
+                </div>
+            </section>
+
+            <!-- SERVICES -->
+            <section class="page" id="services">
+                <details class="box" id="s-formbox">
+                    <summary><h3>Nouveau service</h3></summary>
+                    <div class="form"><input id="s-nom" placeholder="Nom du service"><button class="btn" data-act="addS">Ajouter</button></div>
+                </details>
+                <div class="box"><h3>Services de l'hôtel</h3><ul class="liste" id="s-list"></ul></div>
+            </section>
+
+            <!-- CHAMBRES -->
+            <section class="page" id="chambres">
+                <div class="cards" id="c-stats"></div>
+                <details class="box" id="c-formbox">
+                    <summary><h3 id="c-formtitre">Nouvelle chambre</h3></summary>
+                    <div class="form">
+                        <label class="champ">Numéro<input id="c-num" placeholder="Ex : 204" maxlength="20"></label>
+                        <label class="champ">Type<select id="c-type"></select></label>
+                        <label class="champ">Étage<input id="c-etage" type="number" min="0" max="99" step="1" placeholder="Ex : 2"></label>
+                        <label class="champ">Statut<select id="c-statut"></select></label>
+                    </div>
+                    <div class="form" style="margin-top:12px">
+                        <button class="btn" id="c-save" data-act="saveC">Ajouter</button>
+                        <button class="btn sec" id="c-cancel" data-act="cancelC" style="display:none">Annuler</button>
+                    </div>
+                </details>
+                <div class="box">
+                    <h3>Chambres de l'hôtel</h3>
+                    <div class="form" id="c-filtres" style="margin-bottom:12px">
+                        <input id="c-f-q" placeholder="Rechercher un numéro…">
+                        <select id="c-f-statut"></select>
+                        <select id="c-f-type"></select>
+                    </div>
+                    <ul class="liste" id="c-list"></ul>
+                </div>
+            </section>
+
+            <!-- ROLES -->
+            <section class="page" id="roles">
+                <div class="box">
+                    <h3>Droits par rôle</h3>
+                    <p style="margin-bottom:12px">Coche les droits de chaque profil, puis clique sur « Valider les modifications » pour les appliquer. Les droits d'administration restent verrouillés pour l'Administrateur.</p>
+                    <div style="overflow-x:auto" id="r-table"></div>
+                    <div class="form" id="r-actions" style="margin-top:14px;display:none;align-items:center">
+                        <span id="r-info" class="aide" style="flex:1;min-width:200px;margin:0"></span>
+                        <button class="btn" data-act="validerDroits" style="flex:none">Valider les modifications</button>
+                        <button class="btn sec" data-act="annulerDroits" style="flex:none">Annuler</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NOTIFICATIONS -->
+            <section class="page" id="notifications">
+                <div class="box">
+                    <div class="titre-box"><h3>Mes notifications</h3><button class="btn sec mini" data-act="readAll">Tout marquer comme lu</button></div>
+                    <ul class="liste" id="n-list"></ul>
+                </div>
+            </section>
+
+            <!-- HISTORIQUE -->
+            <section class="page" id="historique">
+                <div class="box"><h3>Historique des changements</h3><ul class="liste" id="h-list"></ul></div>
+            </section>
+
+            <!-- PARAMETRES -->
+            <section class="page" id="parametres">
+                <div class="box">
+                    <h3>Nom affiché sous le logo</h3>
+                    <div class="form"><input id="p-hotel" placeholder="Ex : Hôtel Croissière"><button class="btn" data-act="saveP">Enregistrer</button></div>
+                </div>
+                <div class="box">
+                    <h3>Horaires de service</h3>
+                    <p style="margin-bottom:12px">Un employé qui émarge son arrivée après l'heure de début est signalé en retard, et celui qui émarge son départ avant l'heure de fin est signalé en départ anticipé, au Responsable et à la Direction.</p>
+                    <div class="form">
+                        <label class="champ">Début de service<input id="p-debut" type="time"></label>
+                        <label class="champ">Fin de service<input id="p-fin" type="time"></label>
+                    </div>
+                    <div class="form" style="margin-top:12px"><button class="btn" data-act="saveHoraires">Enregistrer</button></div>
+                </div>
+                <div class="box">
+                    <h3>Données</h3>
+                    <p style="margin-bottom:12px">Réinitialise les réglages enregistrés dans le navigateur (droits et nom affiché). Les utilisateurs, services et tâches restent dans la base de données.</p>
+                    <button class="btn danger" data-act="reset">Réinitialiser les données</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script>
+const KEY = 'yodel-v1';
+const ROLES = ['Administrateur', 'Responsable', 'Employé', 'Direction'];
+const STATUTS = ['À faire', 'En cours', 'Terminée', 'Validée'];
+const TYPES_CH = ['Simple', 'Double', 'Suite', 'Familiale'];
+const STATUTS_CH = ['Libre', 'Occupée', 'En nettoyage', 'En maintenance'];
+const TAG_CH = { 'Libre': '', 'Occupée': 'occ', 'En nettoyage': 'cours', 'En maintenance': 'off' };
+const PERMS = {
+    users: 'Gérer les utilisateurs', roles: 'Gérer les rôles', services: 'Gérer les services', params: 'Paramètres',
+    gerer: 'Créer, modifier, affecter, valider les tâches', statut: 'Modifier le statut des tâches',
+    recherche: 'Voir toutes les tâches, rechercher et filtrer',
+    historique: 'Historique des changements', notifs: 'Notifications', planning: 'Voir le planning', profil: 'Gérer son profil',
+    emarger: 'Émarger sa présence (arrivée / départ)', presences: 'Voir les présences des employés',
+    chambres: 'Voir les chambres', chambres_gerer: 'Gérer les chambres (ajouter, modifier, statut, supprimer)',
+    employes: 'Voir la liste des employés (lecture seule)'
+};
+const TYPES_CONTRAT = ['CDI', 'CDD', 'Stage', 'Intérim', 'Autre'];
+const TYPES_PIECE = ['Carte nationale d\'identité', 'Passeport', 'Carte consulaire', 'Permis de conduire', 'Titre de séjour', 'Autre'];
+const VERROU = ['roles', 'params']; // droits d'administration : jamais accordés à un autre rôle
+const PAGES = {
+    dashboard: ['profil'], taches: ['gerer', 'statut', 'recherche', 'profil'], planning: ['planning', 'recherche', 'dashboard', 'profil'], profil: ['profil'], emargement: ['emarger', 'presences'], chambres: ['chambres', 'chambres_gerer'], utilisateurs: ['users'], employes: ['employes'], services: ['services'],
+    roles: ['roles'], notifications: ['notifs'], historique: ['historique'], parametres: ['params']
+};
+const defaut = () => ({
+    hotel: 'Gestion hôtelière', session: null,
+    droits: {
+        'Administrateur': ['users', 'roles', 'services', 'params', 'profil', 'historique', 'chambres', 'chambres_gerer', 'employes'],
+        'Responsable': ['users', 'services', 'gerer', 'statut', 'recherche', 'dashboard', 'historique', 'notifs', 'planning', 'profil', 'presences', 'chambres', 'chambres_gerer', 'employes'],
+        'Employé': ['statut', 'notifs', 'planning', 'profil', 'emarger', 'chambres'],
+        'Direction': ['users', 'services', 'recherche', 'dashboard', 'historique', 'planning', 'profil', 'presences', 'chambres', 'chambres_gerer', 'employes']
+    },
+    migEmargement: true, migChambres: true, migEmployes: true, migGestion: true, migServices: true,
+    services: [], // chargés depuis la base MySQL via api.php
+    users: [], // chargés depuis la base MySQL via api.php
+    employes: [], // liste des employés (api.php?action=employes)
+    taches: [], // chargées depuis la base MySQL via api.php
+    chambres: [], // chargées depuis la base MySQL via api.php
+    notifs: [], histo: []
+});
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !Array.isArray(S.users) || !Array.isArray(S.services) || !S.droits) S = defaut();
+S.users = []; S.services = []; S.taches = []; S.chambres = []; S.employes = []; S.histo = []; S.notifs = []; S.session = null; // jamais conservés dans le navigateur : session, comptes, services et tâches viennent du serveur
+// Sécurise les anciennes données enregistrées avant cette version.
+S.droits['Administrateur'] = (S.droits['Administrateur'] || []).filter(d => !['planning', 'recherche', 'dashboard'].includes(d));
+ROLES.forEach(r => { if (!Array.isArray(S.droits[r])) S.droits[r] = []; if (!S.droits[r].includes('profil')) S.droits[r].push('profil'); });
+// Droits d'administration (utilisateurs, rôles, services, paramètres) : réservés à l'Administrateur, même si d'anciens réglages du navigateur les accordaient à un autre rôle
+ROLES.forEach(r => { if (r !== 'Administrateur') S.droits[r] = S.droits[r].filter(d => !VERROU.includes(d)); });
+// Le rôle Employé ne voit jamais la liste des employés ; ajout (une seule fois) du droit « employes » aux réglages déjà enregistrés
+S.droits['Employé'] = S.droits['Employé'].filter(d => d !== 'employes' && d !== 'users' && d !== 'services' && d !== 'chambres_gerer');
+if (!S.migEmployes) {
+    ['Administrateur', 'Responsable', 'Direction'].forEach(r => { S.droits[r] = [...new Set([...S.droits[r], 'employes'])]; });
+    S.migEmployes = true;
+}
+// Responsable et Direction peuvent créer des utilisateurs ; la Direction peut aussi gérer les chambres (ajout unique aux réglages déjà enregistrés)
+if (!S.migGestion) {
+    S.droits['Responsable'] = [...new Set([...S.droits['Responsable'], 'users'])];
+    S.droits['Direction'] = [...new Set([...S.droits['Direction'], 'users', 'chambres_gerer'])];
+    S.migGestion = true;
+}
+// Responsable et Direction peuvent ajouter des services (renommer / supprimer restent réservés à l'administrateur)
+if (!S.migServices) {
+    ['Responsable', 'Direction'].forEach(r => { S.droits[r] = [...new Set([...S.droits[r], 'services'])]; });
+    S.migServices = true;
+}
+// Ajout (une seule fois) des droits d'émargement aux réglages déjà enregistrés dans le navigateur
+if (!S.migEmargement) {
+    S.droits['Employé'] = [...new Set([...S.droits['Employé'], 'emarger'])];
+    ['Responsable', 'Direction'].forEach(r => { S.droits[r] = [...new Set([...S.droits[r], 'presences'])]; });
+    S.migEmargement = true;
+}
+// Ajout (une seule fois) des droits « chambres » aux réglages déjà enregistrés dans le navigateur
+if (!S.migChambres) {
+    S.droits['Administrateur'] = [...new Set([...S.droits['Administrateur'], 'chambres', 'chambres_gerer'])];
+    S.droits['Responsable'] = [...new Set([...S.droits['Responsable'], 'chambres', 'chambres_gerer'])];
+    ['Employé', 'Direction'].forEach(r => { S.droits[r] = [...new Set([...S.droits[r], 'chambres'])]; });
+    S.migChambres = true;
+}
+let courante = null, enEditT = null, enEditU = null, enEditC = null;
+let brouillonDroits = null; // cases cochées mais pas encore validées
+let sessionVerifiee = false; // tant que api('me') n'a pas répondu, on n'affiche ni la connexion ni le tableau de bord
+
+/* ========= API (PHP / MySQL) ========= */
+async function api(action, data) {
+    try {
+        const res = await fetch('api.php?action=' + action, {
+            method: data ? 'POST' : 'GET',
+            headers: data ? { 'Content-Type': 'application/json' } : {},
+            credentials: 'same-origin',
+            body: data ? JSON.stringify(data) : undefined
+        });
+        const r = await res.json();
+        if (res.status === 401 && action !== 'login' && S.session) { S.session = null; courante = null; render(); }
+        return r;
+    } catch (e) {
+        return { ok: false, error: "Serveur injoignable. Vérifie ta connexion Internet puis réessaie." };
+    }
+}
+async function chargerUsers() { const r = await api('users'); if (r.ok) S.users = r.users; }
+async function chargerServices() { const r = await api('services'); if (r.ok) S.services = r.services; }
+async function chargerTaches() { const r = await api('taches'); if (r.ok) S.taches = r.taches; }
+async function chargerEmployes() { if (!can('employes')) { S.employes = []; return; } const r = await api('employes'); if (r.ok) S.employes = r.employes; }
+async function chargerChambres() { const r = await api('chambres'); if (r.ok) S.chambres = r.chambres; }
+async function chargerHisto() { const r = await api('historique'); if (r.ok) S.histo = r.historique; }
+async function chargerNotifs() { const r = await api('notifications'); if (r.ok) S.notifs = r.notifications; }
+async function chargerHoraires() { const r = await api('horaires_get'); if (r.ok) { S.debut = r.debut; S.fin = r.fin; } }
+async function chargerTout() { await Promise.all([chargerUsers(), chargerServices(), chargerTaches(), chargerChambres(), chargerHisto(), chargerNotifs()]); await chargerEmployes(); await chargerEmargement(); if (can('params')) await chargerHoraires(); }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+const vide = t => '<li class="vide">' + t + '</li>';
+const me = () => S.users.find(u => u.id === S.session);
+const can = k => {
+    const u = me(); if (!u) return false;
+    if (VERROU.includes(k)) return u.role === 'Administrateur'; // droits d'administration : jamais accordés à un autre rôle
+    if ((k === 'users' || k === 'services') && u.role === 'Administrateur') return true;
+    if ((k === 'users' || k === 'services' || k === 'chambres_gerer') && u.role === 'Employé') return false;
+    if (k === 'employes' && u.role === 'Employé') return false; // un employé ne consulte pas la liste de ses collègues
+    return S.droits[u.role].includes(k);
+};
+const PAGES_NON_ADMIN = ['taches', 'planning', 'emargement']; // pages masquées à l'Administrateur
+const peut = p => {
+    if (me() && me().role === 'Administrateur' && PAGES_NON_ADMIN.includes(p)) return false;
+    // Règles métier : l'employé ne voit que ses tâches, et l'historique/tableau de bord restent réservés aux profils autorisés.
+    return PAGES[p].some(can);
+};
+const nomU = id => (S.users.find(u => u.id == id) || { nom: '?' }).nom;
+const fin = t => ['Terminée', 'Validée'].includes(t.statut);
+const retard = t => t.echeance && t.echeance < new Date().toISOString().slice(0, 10) && !fin(t);
+const fd = d => d ? d.split('-').reverse().join('/') : '—';
+// Historique partagé : il est écrit par le serveur (api.php) ; ici on le recharge seulement après une action
+function log() { chargerHisto().then(render); }
+
+function fillSel(id, items, first) {
+    const el = $(id), sel = [...el.selectedOptions].map(o => o.value);
+    el.innerHTML = (first !== undefined ? '<option value="">' + first + '</option>' : '') +
+        items.map(i => { const [v, l] = Array.isArray(i) ? i : [i, i]; return '<option value="' + esc(v) + '">' + esc(l) + '</option>'; }).join('');
+    [...el.options].forEach(o => o.selected = sel.includes(o.value));
+    if (!el.multiple && el.selectedIndex < 0) el.selectedIndex = 0;
+}
+const bar = (l, n, tot) => '<div class="bar"><div class="bar-l">' + esc(l) + '<span>' + n + '</span></div><div class="bar-t"><i style="width:' + (tot ? n / tot * 100 : 0) + '%"></i></div></div>';
+
+function afficher(id) {
+    courante = id;
+    try { sessionStorage.setItem('yodel_page', id); } catch (e) {}
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+    document.querySelectorAll('.menu-item').forEach(l => l.classList.toggle('active', l.dataset.page === id));
+    if (id === 'profil') chargerProfil();
+    if (id === 'emargement' && me()) chargerEmargement().then(render);
+    const TITRES = { notifications: 'Alertes|Notifications' };
+    const menuItem = document.querySelector('.menu-item[data-page="' + id + '"]');
+    const titre = menuItem ? menuItem.dataset.titre : TITRES[id];
+    if (titre) {
+        const [sub, t] = titre.split('|');
+        $('page-sous-titre').textContent = sub; $('page-titre').textContent = t;
+    }
+}
+
+/* ========= AFFICHAGE ========= */
+function render() {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...S, users: [], services: [], taches: [], chambres: [], employes: [], histo: [], notifs: [], session: null })); } catch (e) {}
+    const u = me();
+    const montrerLogin = !u && sessionVerifiee;
+    $('login').style.display = montrerLogin ? 'flex' : 'none';
+    $('site-header').style.display = montrerLogin ? 'flex' : 'none';
+    
+    if (!u) return;
+    $('hotel-label').textContent = S.hotel;
+    document.querySelectorAll('.menu-item[data-page]').forEach(a => a.style.display = peut(a.dataset.page) ? '' : 'none');
+    $('bell').style.display = can('notifs') ? '' : 'none';
+    const nl = S.notifs.filter(n => n.pour === u.id && !n.lu).length;
+    $('badge').textContent = nl; $('badge').style.display = nl ? 'flex' : 'none';
+    if (!courante || !peut(courante)) { const p = Object.keys(PAGES).find(peut); if (p) afficher(p); }
+
+    rDash(); rTaches(u); rPlanning(u); rEmargement(); rProfil(u); rUsers(); rEmployes(); rServices(); rChambres(); rRoles(); rNotifs(u); rHisto(); $('p-hotel').value = S.hotel;
+    if (document.activeElement !== $('p-debut')) $('p-debut').value = S.debut || '';
+    if (document.activeElement !== $('p-fin')) $('p-fin').value = S.fin || '';
+}
+
+function rDash() {
+    const u = me(); if (!u) return;
+    const today = aujourdhuiLocal();
+    const card = ([l, v]) => '<div class="card"><small>' + l + '</small><strong>' + v + '</strong></div>';
+    const pct = (n, tot) => tot ? Math.round(n / tot * 100) + ' %' : '—';
+    const li = (titre, sub, tag) => '<li><div class="li-main"><b>' + esc(titre) + '</b><div class="sub">' + sub + '</div></div>' + (tag || '') + '</li>';
+    const ligneT = t => li(t.titre, esc(t.service) + (t.chambre_num ? ' · Chambre ' + esc(t.chambre_num) : '') + ' · Échéance : ' + fd(t.echeance) + ' · ' + t.statut + (t.aff && t.aff.length ? ' · ' + t.aff.map(nomU).map(esc).join(', ') : ''),
+        '<span class="tag ' + (retard(t) ? 'off">En retard' : 'cours">' + esc(t.priorite)) + '</span>');
+    const parEch = (a, b) => (a.echeance || '').localeCompare(b.echeance || '');
+    const T = u.role === 'Employé' ? S.taches.filter(t => t.aff.includes(u.id)) : S.taches;
+    const c = s => T.filter(t => t.statut === s).length;
+    const ouvertes = T.filter(t => !fin(t));
+    const chStat = () => STATUTS_CH.map(x => bar(x, S.chambres.filter(ch => ch.statut === x).length, S.chambres.length)).join('');
+    const presOk = !!E.auj; // présences d'aujourd'hui (indépendantes de la date affichée dans Émargement)
+    let accueil = '', stats = [], t1 = '', b1 = '', t2 = '', b2 = '', t3 = '', l3 = '', vide3 = '';
+
+    if (u.role === 'Employé') {
+        const o = E.moi && E.moi.ouvert, a = E.moi && E.moi.aujourdhui;
+        const pres = !E.moi ? '—' : o ? 'Arrivée ' + o.arrivee : a ? (a.depart ? 'Journée terminée' : 'Arrivée ' + a.arrivee) : 'Pas encore émargé';
+        accueil = '<div><h3>Bonjour ' + esc(u.nom) + '</h3><div class="sub">Voici vos tâches et votre présence du jour.</div></div>' +
+            (E.moi && !a && !o ? '<button class="btn" data-aller="emargement" style="flex:none">Émarger mon arrivée</button>' : o ? '<button class="btn" data-aller="emargement" style="flex:none">Émarger mon départ</button>' : '');
+        stats = [['Mes tâches', T.length], ['À faire', c('À faire')], ['En cours', c('En cours')], ['Terminées', c('Terminée') + c('Validée')],
+            ['En retard', T.filter(retard).length], ['Urgentes ouvertes', ouvertes.filter(t => t.priorite === 'Urgente').length], ['Ma présence', pres]];
+        t1 = 'Mes tâches par statut'; b1 = STATUTS.map(x => bar(x, c(x), T.length)).join('');
+        t2 = 'Mes tâches par priorité'; b2 = ['Urgente', 'Haute', 'Normale', 'Faible'].map(x => bar(x, ouvertes.filter(t => t.priorite === x).length, ouvertes.length)).join('');
+        t3 = 'Mes prochaines échéances'; l3 = ouvertes.slice().sort(parEch).slice(0, 6).map(ligneT).join(''); vide3 = 'Aucune tâche en cours. Bravo !';
+    } else if (u.role === 'Responsable') {
+        const aValider = T.filter(t => t.statut === 'Terminée');
+        const nbP = presOk ? E.auj.lignes.filter(l => !l.depart).length : '—', nbA = presOk ? E.auj.absents.length : '—'; // présents = arrivés et pas encore partis
+        accueil = '<div><h3>Bonjour ' + esc(u.nom) + '</h3><div class="sub">Pilotage de vos équipes · ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'full' }) + '</div></div>' +
+            '<button class="btn" data-aller="taches" style="flex:none">Gérer les tâches</button>';
+        stats = [['Tâches ouvertes', ouvertes.length], ['En retard', T.filter(retard).length], ['À valider', aValider.length],
+            ['Urgentes ouvertes', ouvertes.filter(t => t.priorite === 'Urgente').length], ['Présents en ce moment', nbP], ['Pas encore émargé', nbA],
+            ['Chambres libres', S.chambres.filter(ch => ch.statut === 'Libre').length]];
+        t1 = 'Charge par employé (tâches ouvertes)';
+        b1 = S.users.filter(x => x.role === 'Employé' && x.actif).map(x => bar(x.nom, ouvertes.filter(t => t.aff.includes(x.id)).length, ouvertes.length)).join('') || '<p class="aide">Aucun employé actif.</p>';
+        t2 = 'Chambres par statut'; b2 = chStat() || '<p class="aide">Aucune chambre.</p>';
+        t3 = 'Tâches terminées à valider'; l3 = aValider.slice().sort(parEch).map(ligneT).join(''); vide3 = 'Rien à valider pour le moment.';
+    } else if (u.role === 'Direction') {
+        const occ = S.chambres.filter(ch => ch.statut === 'Occupée').length;
+        accueil = '<div><h3>Bonjour ' + esc(u.nom) + '</h3><div class="sub">Vue d\'ensemble de l\'établissement · ' + new Date().toLocaleDateString('fr-FR', { dateStyle: 'full' }) + '</div></div>';
+        stats = [['Tâches au total', T.length], ['Taux d\'achèvement', pct(c('Terminée') + c('Validée'), T.length)], ['En retard', T.filter(retard).length],
+            ['Urgentes ouvertes', ouvertes.filter(t => t.priorite === 'Urgente').length], ['Occupation des chambres', pct(occ, S.chambres.length)],
+            ['Présents aujourd\'hui', presOk ? E.auj.lignes.length : '—'], ['Retards du jour', presOk ? E.auj.lignes.filter(l => l.retard_min > 0).length : '—']];
+        t1 = 'Tâches par service'; b1 = S.services.map(x => bar(x, T.filter(t => t.service === x).length, T.length)).join('') || '<p class="aide">Aucun service.</p>';
+        t2 = 'Chambres par statut'; b2 = chStat() || '<p class="aide">Aucune chambre.</p>';
+        t3 = 'Tâches en retard'; l3 = T.filter(retard).sort(parEch).slice(0, 8).map(ligneT).join(''); vide3 = 'Aucune tâche en retard.';
+    } else { // Administrateur : comptes et organisation
+        const act = S.users.filter(x => x.actif).length;
+        accueil = '<div><h3>Bonjour ' + esc(u.nom) + '</h3><div class="sub">Administration des comptes et de l\'organisation.</div></div>' +
+            '<button class="btn" data-aller="utilisateurs" style="flex:none">Gérer les utilisateurs</button>';
+        stats = [['Utilisateurs', S.users.length], ['Comptes actifs', act], ['Comptes désactivés', S.users.length - act],
+            ['Employés', S.users.filter(x => x.role === 'Employé').length], ['Services', S.services.length], ['Chambres', S.chambres.length]];
+        t1 = 'Utilisateurs par rôle'; b1 = ROLES.map(r => bar(r, S.users.filter(x => x.role === r).length, S.users.length)).join('');
+        t2 = 'Utilisateurs par service'; b2 = S.services.map(x => bar(x, S.users.filter(y => y.service === x).length, S.users.length)).join('') || '<p class="aide">Aucun service.</p>';
+        t3 = 'Derniers comptes créés'; l3 = S.users.slice().sort((a, b) => b.id - a.id).slice(0, 5).map(x =>
+            li(x.nom, esc(x.email || '') + ' · ' + x.role + ' · ' + esc(x.service || 'Aucun service'), '<span class="tag ' + (x.actif ? '">Actif' : 'off">Inactif') + '</span>')).join(''); vide3 = 'Aucun utilisateur.';
+    }
+    $('d-accueil').innerHTML = accueil;
+    $('stats').innerHTML = stats.map(card).join('');
+    $('d-t1').textContent = t1; $('d-b1').innerHTML = b1;
+    $('d-t2').textContent = t2; $('d-b2').innerHTML = b2;
+    $('d-t3').textContent = t3; $('d-l3').innerHTML = l3 || vide(vide3);
+}
+
+function rTaches(u) {
+    const g = can('gerer');
+    $('t-formbox').style.display = g ? '' : 'none';
+    $('t-filtres').style.display = can('recherche') ? '' : 'none';
+    $('t-formtitre').textContent = enEditT ? 'Modifier la tâche' : 'Nouvelle tâche';
+    $('t-save').textContent = enEditT ? 'Enregistrer' : 'Créer';
+    $('t-cancel').style.display = enEditT ? '' : 'none';
+    const emps = S.users.filter(x => x.role === 'Employé').map(x => [x.id, x.nom]);
+    fillSel('t-service', S.services, 'Sélectionner un service');
+    fillSel('t-aff', S.users.filter(x => x.role === 'Employé' && x.actif).map(x => [x.id, x.nom]));
+    fillSel('f-service', S.services, 'Tous les services');
+    fillSel('f-user', emps, 'Tous les employés');
+    const optsCh = S.chambres.map(c => [c.id, 'Chambre ' + c.numero]);
+    fillSel('t-chambre', optsCh, 'Aucune chambre'); fillSel('f-chambre', optsCh, 'Toutes les chambres');
+
+    const q = $('f-q').value.toLowerCase(), fs = $('f-statut').value, fv = $('f-service').value, fp = $('f-prio').value, fu = $('f-user').value, fc = $('f-chambre').value;
+    const L = S.taches.filter(t => can('recherche') || g || t.aff.includes(u.id))
+        .filter(t => (!q || t.titre.toLowerCase().includes(q)) && (!fs || t.statut === fs) && (!fv || t.service === fv) && (!fp || t.priorite === fp) && (!fu || t.aff.includes(+fu)) && (!fc || t.chambre === +fc));
+    $('t-list').innerHTML = L.map(t => {
+        const mien = t.aff.includes(u.id);
+        const isEmployeConcerne = u.role === 'Employé' && mien;
+        const ops = (isEmployeConcerne && t.statut !== 'Validée') ? STATUTS.slice(0, 3) : null;
+        const cls = { 'À faire': 'off', 'En cours': 'cours' }[t.statut] || '';
+        const pc = { 'Urgente': 'off', 'Haute': 'cours' }[t.priorite] || 'neutre';
+        const h = can('historique') ? '<details><summary>Historique</summary>' +
+            (S.histo.filter(x => x.tid === t.id).map(x => '<div class="hl">' + x.date + ' — ' + esc(x.par) + ' : ' + esc(x.txt) + '</div>').join('') || '<div class="hl">Aucun changement</div>') + '</details>' : '';
+        return '<li><div class="li-main"><b>' + esc(t.titre) + '</b> <span class="tag ' + cls + '">' + esc(t.statut) + '</span> <span class="tag ' + pc + '">' + esc(t.priorite) + '</span>' +
+            (retard(t) ? ' <span class="tag off">En retard</span>' : '') +
+            '<div class="sub">' + esc(t.service) + (t.chambre_num ? ' · Chambre ' + esc(t.chambre_num) : '') + ' · Échéance : ' + fd(t.echeance) + ' · ' + (t.aff.map(nomU).map(esc).join(', ') || 'Non affectée') + '</div>' + h + '</div>' +
+            '<div class="acts">' +
+            (ops ? '<select class="mini-sel" data-act="statutT" data-id="' + t.id + '">' + ops.map(s => '<option' + (s === t.statut ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' : '') +
+            (g && t.statut === 'Terminée' ? '<button class="btn mini" data-act="valT" data-id="' + t.id + '">Valider</button>' : '') +
+            (g ? '<button class="btn sec mini" data-act="editT" data-id="' + t.id + '">Modifier</button><button class="btn danger mini" data-act="delT" data-id="' + t.id + '">Supprimer</button>' : '') +
+            '</div></li>';
+    }).join('') || vide('Aucune tâche.');
+}
+
+function rPlanning(u) {
+    const list = (u.role === 'Employé' ? S.taches.filter(t => t.aff.includes(u.id)) : S.taches).slice().sort((a, b) => (a.echeance || '').localeCompare(b.echeance || ''));
+    $('planning-list').innerHTML = list.map(t => {
+        return '<li><div class="li-main"><b>' + esc(t.titre) + '</b><div class="sub">' + esc(t.service) + (t.chambre_num ? ' · Chambre ' + esc(t.chambre_num) : '') + ' · Échéance : ' + fd(t.echeance) + ' · Statut : ' + t.statut + '</div></div></li>';
+    }).join('') || vide('Aucun élément dans le planning.');
+}
+
+/* ========= ÉMARGEMENT ========= */
+const E = { moi: null, pres: null, auj: null }, aujourdhuiLocal = () => new Date().toLocaleDateString('en-CA');
+let emargEnCours = false;
+const dureeTxt = m => m == null ? '' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+async function chargerEmargement() {
+    if (can('emarger')) { const r = await api('emargement_me'); if (r.ok) E.moi = r; }
+    if (can('presences')) {
+        if (!$('e-jour').value) $('e-jour').value = aujourdhuiLocal();
+        const auj = await api('emargements&jour=' + aujourdhuiLocal()); // le tableau de bord affiche toujours AUJOURD'HUI, même si la page Émargement montre un autre jour
+        if (auj.ok) E.auj = auj;
+        if ($('e-jour').value === aujourdhuiLocal()) { if (auj.ok) E.pres = auj; }
+        else { const r = await api('emargements&jour=' + encodeURIComponent($('e-jour').value)); if (r.ok) E.pres = r; }
+    }
+}
+function rEmargement() {
+    const moi = can('emarger'), pres = can('presences');
+    $('e-moi-box').style.display = $('e-hist-box').style.display = moi ? '' : 'none';
+    $('e-pres-box').style.display = pres ? '' : 'none';
+    if (moi && E.moi) {
+        const o = E.moi.ouvert, a = E.moi.aujourdhui, fini = !o && a;
+        $('e-statut').textContent = o ? 'Arrivée émargée à ' + o.arrivee + '. Pense à émarger ton départ en fin de service.'
+            : a ? 'Journée terminée : arrivée ' + a.arrivee + ' · ' + (a.depart ? 'départ ' + a.depart : 'départ non enregistré') + '.'
+            : 'Tu n\'as pas encore émargé aujourd\'hui.';
+        $('e-btn').textContent = o ? 'Émarger mon départ' : 'Émarger mon arrivée';
+        $('e-btn').style.display = fini ? 'none' : '';
+        $('e-hist').innerHTML = E.moi.historique.map(h => {
+            const enCours = o && o.jour === h.jour && !h.depart;
+            return '<li><div class="li-main"><b>' + fd(h.jour) + '</b><div class="sub">Arrivée ' + h.arrivee + ' · Départ ' + (h.depart || '—') +
+                (h.duree_min != null ? ' · ' + dureeTxt(h.duree_min) : '') + '</div></div>' +
+                (h.depart ? '' : '<span class="tag ' + (enCours ? 'cours">En cours' : 'off">Départ manquant') + '</span>') + '</li>';
+        }).join('') || vide('Aucun émargement pour le moment.');
+    }
+    if (pres && E.pres) {
+        const p = E.pres, today = p.jour === aujourdhuiLocal();
+        const nbR = p.lignes.filter(l => l.retard_min > 0).length, nbA = p.lignes.filter(l => l.depart_anticipe_min > 0).length;
+        const alertes = [];
+        if (nbR) alertes.push(nbR + ' en retard');
+        if (nbA) alertes.push(nbA + ' départ' + (nbA > 1 ? 's' : '') + ' anticipé' + (nbA > 1 ? 's' : ''));
+        $('e-retards').style.display = '';
+        $('e-retards').className = 'e-alerte' + (alertes.length ? '' : ' ok');
+        $('e-retards').textContent = (alertes.length ? '⚠ ' + alertes.join(' · ') : 'Aucun retard ni départ anticipé') + ' (horaires : ' + p.debut + ' – ' + p.fin + ')';
+        $('e-pres-titre').textContent = 'Présents (' + p.lignes.length + ')';
+        $('e-abs-titre').textContent = (today ? 'Pas encore émargé' : 'Absents') + ' (' + p.absents.length + ')';
+        $('e-pres').innerHTML = p.lignes.map(l =>
+            '<li><div class="li-main"><b>' + esc(l.nom) + '</b><div class="sub">' + esc(l.service) + ' · Arrivée ' + l.arrivee + ' · Départ ' + (l.depart || '—') +
+            (l.duree_min != null ? ' · ' + dureeTxt(l.duree_min) : '') + '</div></div>' +
+            '<div class="acts">' + (l.retard_min > 0 ? '<span class="tag off">En retard · ' + l.retard_min + ' min</span>' : '') +
+            (l.depart_anticipe_min > 0 ? '<span class="tag off">Départ anticipé · ' + l.depart_anticipe_min + ' min</span>' : '') +
+            '<span class="tag ' + (l.depart ? '">Terminé' : 'cours">Sur site') + '</span></div></li>').join('') || vide('Aucun émargement ce jour-là.');
+        $('e-abs').innerHTML = p.absents.map(x =>
+            '<li><div class="li-main"><b>' + esc(x.nom) + '</b><div class="sub">' + esc(x.service) + '</div></div><span class="tag off">' + (today ? 'Non émargé' : 'Absent') + '</span></li>').join('') || vide('Personne.');
+    }
+}
+setInterval(() => {
+    const d = new Date();
+    $('e-horloge').textContent = d.toLocaleTimeString('fr-FR');
+    $('e-date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}, 1000);
+
+const initiales = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
+
+function chargerProfil() {
+    const u = me();
+    if (!u) return;
+    $('prof-nom').value = u.nom;
+    $('prof-email').value = u.email;
+    ['prof-mdp-actuel', 'prof-mdp-old', 'prof-mdp', 'prof-mdp2'].forEach(i => $(i).value = '');
+}
+
+function rProfil(u) {
+    const av = $('prof-avatar');
+    if (u.photo) { const img = document.createElement('img'); img.src = u.photo; img.alt = 'Photo de ' + u.nom; av.replaceChildren(img); }
+    else av.textContent = initiales(u.nom);
+    $('prof-photo-suppr').style.display = u.photo ? '' : 'none';
+    $('prof-titre').textContent = u.nom;
+    $('prof-meta').textContent = u.role + (u.service ? ' · ' + u.service : '');
+}
+
+// Après l'enregistrement d'une tâche : un bouton par employé, qui ouvre WhatsApp avec le message déjà écrit
+function proposerWhatsApp(liens, creation) {
+    const dlg = document.createElement('dialog');
+    dlg.style.cssText = 'border:none;border-radius:14px;padding:26px;max-width:440px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.35)';
+    dlg.innerHTML = '<h3 style="margin:0 0 6px;color:#2b160f">' + (creation ? 'Tâche créée' : 'Tâche modifiée') + '</h3>' +
+        '<p style="margin:0 0 16px;font-size:14px;color:#765f55">Prévenez par WhatsApp (le message est déjà écrit, il reste à appuyer sur « Envoyer ») :</p>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">' +
+        liens.map(l => '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + esc(l.lien) + '">Prévenir ' + esc(l.nom) + '</a>').join('') +
+        '</div><button class="btn sec" type="button">Fermer</button>';
+    dlg.querySelector('button').onclick = () => dlg.close();
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg);
+    dlg.showModal();
+}
+
+function annoncerInvitation(inv, email, creation) {
+    const debut = creation ? 'Compte créé. ' : '';
+    if (inv.dev_link) prompt(debut + 'Mode local : aucun serveur e-mail configuré. Copie ce lien et transmets-le à l\'utilisateur (valable 48 h, usage unique) :', inv.dev_link);
+    else if (inv.envoye) alert(debut + 'Un e-mail permettant de choisir son mot de passe a été envoyé à ' + email + ' (lien valable 48 h).');
+    else alert(debut + 'L\'e-mail n\'a pas pu être envoyé à ' + email + '. Vérifie la configuration e-mail du serveur, puis utilise « Envoyer un lien ».');
+}
+
+const EMP_CHAMPS = ['u-emp-poste', 'u-emp-debut', 'u-emp-fin', 'u-emp-urg-nom', 'u-emp-urg-tel'];
+function majBlocEmploye() { $('u-emp-bloc').style.display = $('u-role').value === 'Employé' ? '' : 'none'; } // la fiche n'existe que pour le rôle Employé
+function rUsers() {
+    $('u-formtitre').textContent = enEditU ? "Modifier l'utilisateur" : 'Nouvel utilisateur';
+    $('u-save').textContent = enEditU ? 'Enregistrer' : 'Créer';
+    $('u-cancel').style.display = enEditU ? '' : 'none';
+    const estAdm = me().role === 'Administrateur';
+    $('u-dossier-bloc').style.display = estAdm ? '' : 'none'; // dossier personnel : administrateur uniquement
+    const rolesPermis = estAdm ? ROLES : ['Employé']; // même règle que rolesGerables() dans api.php
+    fillSel('u-role', rolesPermis); fillSel('u-service', S.services, 'Aucun service'); fillSel('u-piece-type', TYPES_PIECE, 'Aucune pièce'); fillSel('u-emp-contrat', TYPES_CONTRAT, 'Non précisé'); majBlocEmploye();
+    $('u-list').innerHTML = S.users.map(u =>
+        '<li><div class="li-main"><b>' + esc(u.nom) + '</b> <span class="tag ' + (u.actif ? '' : 'off') + '">' + (u.actif ? 'Actif' : 'Inactif') + '</span>' +
+        '<div class="sub">' + esc(u.email) + ' · ' + esc(u.role) + ' · ' + esc(u.service) + '</div></div>' +
+        (!rolesPermis.includes(u.role) ? '' : '<div class="acts"><button class="btn sec mini" data-act="editU" data-id="' + u.id + '">Modifier</button>' +
+        '<button class="btn sec mini" data-act="inviteU" data-id="' + u.id + '">Envoyer un lien</button>' +
+        (u.id !== me().id ? '<button class="btn sec mini" data-act="toggleU" data-id="' + u.id + '">' + (u.actif ? 'Désactiver' : 'Activer') + '</button>' : '') + '</div>') + '</li>').join('');
+}
+
+function rEmployes() {
+    const q = ($('e-search').value || '').trim().toLowerCase();
+    const L = S.employes.filter(e => !q || (e.nom + ' ' + e.service).toLowerCase().includes(q));
+    $('e-count').textContent = L.length + ' / ' + S.employes.length;
+    $('e-list').innerHTML = L.map(e =>
+        '<li><div class="li-main"><b>' + esc(e.nom) + '</b> <span class="tag ' + (e.actif ? '' : 'off') + '">' + (e.actif ? 'Actif' : 'Inactif') + '</span>' +
+        '<div class="sub">' + (e.matricule ? esc(e.matricule) + ' · ' : '') + (e.poste ? esc(e.poste) + ' · ' : '') + esc(e.service || 'Aucun service') + (e.email ? ' · ' + esc(e.email) : '') +
+        (e.type_contrat ? ' · ' + esc(e.type_contrat) : '') + (e.date_embauche ? ' · Embauché le ' + fd(e.date_embauche) : '') + ' · ' + e.taches_en_cours + ' tâche(s) en cours</div></div></li>').join('') ||
+        vide(S.employes.length ? 'Aucun résultat.' : 'Aucun employé.');
+}
+
+function rServices() {
+    $('s-list').innerHTML = S.services.map((s, i) =>
+        '<li><div class="li-main"><b>' + esc(s) + '</b><div class="sub">' + S.users.filter(u => u.service === s).length + ' utilisateur(s) · ' + S.taches.filter(t => t.service === s).length + ' tâche(s)</div></div>' +
+        (me().role === 'Administrateur' ? '<div class="acts"><button class="btn sec mini" data-act="renS" data-id="' + i + '">Renommer</button><button class="btn danger mini" data-act="delS" data-id="' + i + '">Supprimer</button></div>' : '') + '</li>').join('') || vide('Aucun service.');
+}
+
+const tachesCh = c => {
+    const L = S.taches.filter(t => t.chambre === c.id && t.statut !== 'Validée');
+    return L.length ? '<div class="sub">Tâches : ' + L.map(t => esc(t.titre) + ' (' + t.statut + ')').join(' · ') + '</div>' : '';
+};
+function rChambres() {
+    const g = can('chambres_gerer');
+    const admin = me().role === 'Administrateur'; // l'administrateur ne peut plus changer le statut après la création
+    $('c-formbox').style.display = g ? '' : 'none';
+    $('c-formtitre').textContent = enEditC ? 'Modifier la chambre' : 'Nouvelle chambre';
+    $('c-save').textContent = enEditC ? 'Enregistrer' : 'Ajouter';
+    $('c-cancel').style.display = enEditC ? '' : 'none';
+    fillSel('c-type', TYPES_CH); fillSel('c-statut', STATUTS_CH);
+    $('c-statut').disabled = admin && !!enEditC;
+    $('c-statut').title = $('c-statut').disabled ? 'Le statut ne peut plus être modifié par l\'administrateur après la création' : '';
+    fillSel('c-f-statut', STATUTS_CH, 'Tous les statuts'); fillSel('c-f-type', TYPES_CH, 'Tous les types');
+    const n = st => S.chambres.filter(c => c.statut === st).length;
+    $('c-stats').innerHTML = [['Total des chambres', S.chambres.length], ...STATUTS_CH.map(st => [st === 'Libre' ? 'Libres' : st === 'Occupée' ? 'Occupées' : st, n(st)])]
+        .map(([l, v]) => '<div class="card"><small>' + l + '</small><strong>' + v + '</strong></div>').join('');
+    const q = $('c-f-q').value.trim().toLowerCase(), fs = $('c-f-statut').value, ft = $('c-f-type').value;
+    const L = S.chambres.filter(c => (!q || c.numero.toLowerCase().includes(q)) && (!fs || c.statut === fs) && (!ft || c.type === ft));
+    $('c-list').innerHTML = L.map(c =>
+        '<li><div class="li-main"><b>Chambre ' + esc(c.numero) + '</b> <span class="tag ' + TAG_CH[c.statut] + '">' + esc(c.statut) + '</span>' +
+        '<div class="sub">' + esc(c.type) + ' · Étage ' + c.etage + '</div>' + tachesCh(c) + '</div>' +
+        (g ? '<div class="acts">' + (admin ? '' : '<select class="mini-sel" data-act="statutC" data-id="' + c.id + '" aria-label="Statut">' +
+            STATUTS_CH.map(st => '<option' + (st === c.statut ? ' selected' : '') + '>' + st + '</option>').join('') + '</select>') +
+            '<button class="btn sec mini" data-act="editC" data-id="' + c.id + '">Modifier</button>' +
+            '<button class="btn danger mini" data-act="delC" data-id="' + c.id + '">Supprimer</button></div>' : '') +
+        '</li>').join('') || vide(S.chambres.length ? 'Aucune chambre ne correspond à la recherche.' : 'Aucune chambre enregistrée.');
+}
+
+function nbChangementsDroits() {
+    if (!brouillonDroits) return 0;
+    let n = 0;
+    ROLES.forEach(r => Object.keys(PERMS).forEach(p => { if (S.droits[r].includes(p) !== brouillonDroits[r].includes(p)) n++; }));
+    return n;
+}
+
+function rRoles() {
+    const D = brouillonDroits || S.droits, nb = nbChangementsDroits();
+    $('r-actions').style.display = nb ? 'flex' : 'none';
+    $('r-info').textContent = nb + ' modification' + (nb > 1 ? 's' : '') + ' non validée' + (nb > 1 ? 's' : '') + '.';
+    $('r-table').innerHTML = '<table class="droits"><tr><th>Droit</th>' + ROLES.map(r => '<th>' + r + '</th>').join('') + '</tr>' +
+        Object.keys(PERMS).map(p => '<tr><td>' + PERMS[p] + '</td>' + ROLES.map(r => {
+            const lock = (r === 'Administrateur' && (VERROU.includes(p) || ['planning', 'recherche', 'dashboard'].includes(p))) ||
+                (p === 'users' && ['Administrateur', 'Employé'].includes(r)) ||
+                (p === 'roles' && r !== 'Administrateur') ||
+                (p === 'services' && ['Administrateur', 'Employé'].includes(r)) ||
+                (p === 'profil') ||
+                (p === 'employes' && r === 'Employé') ||
+                (p === 'gerer' && r !== 'Responsable') ||
+                (p === 'statut' && r !== 'Employé') ||
+                (p === 'emarger' && r !== 'Employé') ||
+                (p === 'presences' && !['Responsable', 'Direction'].includes(r)) ||
+                (p === 'chambres_gerer' && !['Administrateur', 'Responsable', 'Direction'].includes(r));
+            return '<td><input type="checkbox" data-act="droit" data-id="' + r + '|' + p + '"' + (D[r].includes(p) ? ' checked' : '') + (lock ? ' disabled' : '') + '></td>';
+        }).join('') + '</tr>').join('') + '</table>';
+}
+
+function rNotifs(u) {
+    $('n-list').innerHTML = S.notifs.filter(n => n.pour === u.id).map(n =>
+        '<li class="' + (n.lu ? '' : 'unread') + '"><div>' + esc(n.txt) + '<div class="sub">' + n.date + '</div></div>' +
+        (n.lu ? '<span>Lu</span>' : '<button class="btn sec mini" data-act="readN" data-id="' + n.id + '">Marquer comme lu</button>') + '</li>').join('') || vide('Aucune notification.');
+}
+
+function rHisto() {
+    $('h-list').innerHTML = S.histo.map(h => '<li><div>' + esc(h.txt) + '<div class="sub">par ' + esc(h.par) + '</div></div><span>' + h.date + '</span></li>').join('') || vide('Historique vide.');
+}
+
+/* ========= ACTIONS ========= */
+const actions = {
+    async login() {
+        const r = await api('login', { email: $('l-email').value.trim(), mdp: $('l-mdp').value });
+        if (!r.ok) { $('l-err').textContent = r.error; return; }
+        $('l-err').textContent = ''; $('l-mdp').value = '';
+        S.session = r.user.id; courante = null;
+        await chargerTout();
+    },
+    async logout() { if (confirm('Se déconnecter ?')) { await api('logout', {}); S.session = null; S.users = []; S.services = []; S.taches = []; S.chambres = []; S.employes = []; S.histo = []; S.notifs = []; E.moi = null; E.pres = null; E.auj = null; courante = null; brouillonDroits = null; } },
+
+    /* --- tâches (enregistrées dans la table MySQL yodel_taches) --- */
+    async saveT() {
+        if (!can('gerer')) return;
+        const titre = $('t-titre').value.trim();
+        const service = $('t-service').value;
+        const priorite = $('t-prio').value;
+        const echeance = $('t-ech').value;
+        const aff = [...$('t-aff').selectedOptions].map(o => +o.value);
+        const chambre_id = +$('t-chambre').value || 0;
+        if (!titre) return alert("Une tâche doit obligatoirement avoir un titre.");
+        if (!service || !S.services.includes(service)) return alert("Une tâche doit obligatoirement avoir un service.");
+        if (!priorite) return alert("Une tâche doit obligatoirement avoir une priorité.");
+        if (!echeance) return alert("Une tâche doit obligatoirement avoir une échéance.");
+        if (!aff.length) return alert("Une tâche doit être attribuée à au moins un employé.");
+        const employesActifs = S.users.filter(x => x.role === 'Employé' && x.actif).map(x => x.id);
+        if (aff.some(id => !employesActifs.includes(id))) return alert("Seuls les employés actifs peuvent être affectés à une tâche.");
+        const d = { titre, service, priorite, echeance, aff };
+        const t = enEditT && S.taches.find(x => x.id === enEditT);
+        const avant = t ? t.aff.slice() : [];
+        const ch = t ? ['titre', 'service', 'priorite', 'echeance'].filter(k => t[k] !== d[k]) : [];
+        if (t && avant.slice().sort().join() !== d.aff.slice().sort().join()) ch.push('affectation');
+        if (t && (t.chambre || 0) !== chambre_id) ch.push('chambre');
+        // Enregistrement dans la base MySQL
+        const r = await api('tache_save', { ...d, chambre_id, id: enEditT || 0 });
+        if (!r.ok) return alert(r.error);
+        await chargerTaches(); await chargerChambres();
+        if (t) log('Tâche modifiée (' + (ch.join(', ') || 'aucun changement') + ')', r.id);
+        else log('Tâche créée : ' + titre, r.id);
+        d.aff.filter(i => !avant.includes(i)).forEach(i => log('Affectée à ' + nomU(i), r.id)); // la notification de l'employé est créée par le serveur
+        actions.cancelT();
+        if (r.whatsapp && r.whatsapp.length) proposerWhatsApp(r.whatsapp, !t);
+    },
+    cancelT() {
+        enEditT = null; $('t-formbox').open = false; $('t-titre').value = ''; $('t-ech').value = ''; $('t-prio').value = 'Normale'; $('t-chambre').value = '';
+        [...$('t-aff').options].forEach(o => o.selected = false);
+    },
+    editT(id) {
+        const t = S.taches.find(x => x.id === +id); enEditT = t.id;
+        $('t-titre').value = t.titre; $('t-service').value = t.service; $('t-prio').value = t.priorite; $('t-ech').value = t.echeance; $('t-chambre').value = t.chambre || '';
+        [...$('t-aff').options].forEach(o => o.selected = t.aff.includes(+o.value));
+        $('t-formbox').open = true; $('t-formbox').scrollIntoView({ behavior: 'smooth' });
+    },
+    async delT(id) {
+        const t = S.taches.find(x => x.id === +id);
+        if (!t || !confirm('Supprimer la tâche « ' + t.titre + ' » ?')) return;
+        const r = await api('tache_delete', { id: t.id });
+        if (!r.ok) return alert(r.error);
+        await chargerTaches();
+        if (t.chambre) await chargerChambres();
+        log('Tâche supprimée : ' + t.titre);
+    },
+    async statutT(id, el) {
+        const u = me();
+        const t = S.taches.find(x => x.id === +id);
+        const mien = t.aff.includes(u.id);
+        if (!(u.role === 'Employé' && mien)) return;
+        const ancien = t.statut;
+        const r = await api('tache_statut', { id: t.id, statut: el.value });
+        if (!r.ok) { alert(r.error); return chargerTaches(); }
+        await chargerTaches();
+        log('Statut : ' + ancien + ' → ' + el.value, t.id);
+        if (r.chambre) { await chargerChambres(); log('Chambre ' + r.chambre.numero + ' : ' + r.chambre.ancien + ' → ' + r.chambre.nouveau + ' (automatique)', t.id); }
+    },
+    async valT(id) {
+        if (!can('gerer')) return;
+        const t = S.taches.find(x => x.id === +id);
+        if (!t || t.statut !== 'Terminée') return alert('Seule une tâche terminée peut être validée.');
+        const r = await api('tache_valider', { id: t.id });
+        if (!r.ok) return alert(r.error);
+        await chargerTaches();
+        log('Tâche validée', t.id);
+        if (r.chambre) { await chargerChambres(); log('Chambre ' + r.chambre.numero + ' : ' + r.chambre.ancien + ' → ' + r.chambre.nouveau + ' (automatique)', t.id); }
+    },
+
+    /* --- profil --- */
+    async saveProfil() {
+        const u = me();
+        if (!u || !can('profil')) return;
+        const nom = $('prof-nom').value.trim();
+        const email = $('prof-email').value.trim();
+        if (!nom) return alert('Le nom ne peut pas être vide.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Adresse email invalide.');
+        const emailChange = email.toLowerCase() !== String(u.email).toLowerCase();
+        const ch = [];
+        if (nom !== u.nom) ch.push('nom');
+        if (emailChange) ch.push('email');
+        if (!ch.length) return alert('Aucune modification à enregistrer.');
+        if (emailChange && !$('prof-mdp-actuel').value) return alert('Saisis ton mot de passe actuel pour changer l\'email.');
+        const r = await api('profile_save', { nom, email, mdp_actuel: $('prof-mdp-actuel').value });
+        if (!r.ok) return alert(r.error);
+        $('prof-mdp-actuel').value = '';
+        await chargerUsers();
+        log('Profil mis à jour (' + ch.join(', ') + ') : ' + nom);
+        alert('Profil mis à jour avec succès.');
+    },
+    choisirPhoto() { $('prof-photo').click(); },
+    async envoyerPhoto(_, el) {
+        const u = me(), f = el.files[0];
+        if (!u || !can('profil') || !f) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { el.value = ''; return alert('Format non accepté (JPG, PNG ou WebP).'); }
+        if (f.size > 2 * 1024 * 1024) { el.value = ''; return alert('Image trop lourde (2 Mo maximum).'); }
+        const fd = new FormData(); fd.append('photo', f);
+        let r;
+        try {
+            const res = await fetch('api.php?action=photo_save', { method: 'POST', headers: { 'X-Requested-With': 'yodel' }, credentials: 'same-origin', body: fd });
+            r = await res.json();
+        } catch (e) { r = { ok: false, error: 'Serveur injoignable.' }; }
+        el.value = '';
+        if (!r.ok) return alert(r.error);
+        await chargerUsers();
+    },
+    async supprPhoto() {
+        const u = me();
+        if (!u || !u.photo || !confirm('Supprimer ta photo de profil ?')) return;
+        const r = await api('photo_delete', {});
+        if (!r.ok) return alert(r.error);
+        await chargerUsers();
+    },
+    async saveMdp() {
+        const u = me();
+        if (!u || !can('profil')) return;
+        const ancien = $('prof-mdp-old').value, nv = $('prof-mdp').value, conf = $('prof-mdp2').value;
+        if (nv.length < 10) return alert('Le nouveau mot de passe doit contenir au moins 10 caractères.');
+        if (nv === ancien) return alert('Le nouveau mot de passe doit être différent de l\'ancien.');
+        if (nv !== conf) return alert('La confirmation ne correspond pas au nouveau mot de passe.');
+        const r = await api('password_save', { ancien, nouveau: nv });
+        if (!r.ok) return alert(r.error);
+        ['prof-mdp-old', 'prof-mdp', 'prof-mdp2'].forEach(i => $(i).value = '');
+        log('Mot de passe modifié par ' + u.nom);
+        alert('Mot de passe modifié avec succès.');
+    },
+
+    /* --- utilisateurs --- */
+    async saveU() {
+        if (!can('users')) return;
+        const nom = $('u-nom').value.trim(), email = $('u-email').value.trim();
+        if (!nom || !email) return alert('Nom et email obligatoires.');
+        if (!ROLES.includes($('u-role').value)) return alert('Chaque utilisateur doit posséder un rôle valide.');
+        if (S.users.some(x => x.email.toLowerCase() === email.toLowerCase() && x.id !== enEditU)) return alert('Cet email est déjà utilisé.');
+        const numPiece = $('u-piece-num').value.trim();
+        if (numPiece && !$('u-piece-type').value) return alert('Choisis le type de la pièce d\'identité.');
+        const dossier = { telephone: $('u-tel').value.trim(), date_naissance: $('u-naiss').value, nationalite: $('u-nat').value.trim(), adresse: $('u-adr').value.trim(),
+            type_piece: $('u-piece-type').value, numero_piece: numPiece, expiration_piece: $('u-piece-exp').value };
+        const d = { nom, email, role: $('u-role').value, service: $('u-service').value };
+        if (me().role === 'Administrateur') d.dossier = dossier; // jamais envoyé par les autres rôles : l'existant n'est pas écrasé
+        if (d.role === 'Employé') {
+            d.employe = { poste: $('u-emp-poste').value.trim(), type_contrat: $('u-emp-contrat').value, date_embauche: $('u-emp-debut').value,
+                date_fin_contrat: $('u-emp-fin').value, urgence_nom: $('u-emp-urg-nom').value.trim(), urgence_tel: $('u-emp-urg-tel').value.trim() };
+            if (d.employe.date_embauche && d.employe.date_fin_contrat && d.employe.date_fin_contrat < d.employe.date_embauche) return alert('La fin de contrat ne peut pas précéder la date d\'embauche.');
+        }
+        if (enEditU) {
+            const u = S.users.find(x => x.id === enEditU);
+            if (u.id === me().id && d.role !== u.role) return alert('Tu ne peux pas changer ton propre rôle.');
+        }
+        // Enregistrement dans la base MySQL
+        const creation = !enEditU;
+        const r = await api('user_save', { ...d, id: enEditU || 0 });
+        if (!r.ok) return alert(r.error);
+        await chargerUsers(); await chargerEmployes();
+        log((enEditU ? 'Utilisateur modifié : ' : 'Utilisateur créé : ') + nom);
+        actions.cancelU();
+        if (creation && r.invitation) annoncerInvitation(r.invitation, email, true);
+    },
+    cancelU() { enEditU = null; $('u-email').disabled = false; $('u-formbox').open = false; ['u-nom', 'u-email', 'u-tel', 'u-naiss', 'u-nat', 'u-adr', 'u-piece-num', 'u-piece-exp', ...EMP_CHAMPS].forEach(i => $(i).value = ''); $('u-piece-type').selectedIndex = 0; $('u-emp-contrat').selectedIndex = 0; },
+    async editU(id) {
+        const u = S.users.find(x => x.id === +id); enEditU = u.id;
+        $('u-nom').value = u.nom; $('u-email').value = u.email; $('u-email').disabled = me().role !== 'Administrateur'; // e-mail d'un compte existant : administrateur seulement
+        $('u-role').value = u.role; $('u-service').value = u.service;
+        ['u-tel', 'u-naiss', 'u-nat', 'u-adr', 'u-piece-num', 'u-piece-exp', ...EMP_CHAMPS].forEach(i => $(i).value = ''); $('u-piece-type').selectedIndex = 0; $('u-emp-contrat').selectedIndex = 0;
+        majBlocEmploye();
+        if (u.role === 'Employé') { // fiche employé chargée à la demande (admin uniquement)
+            const re = await api('employe_get&id=' + u.id);
+            if (re.ok && enEditU === u.id) {
+                const f = re.employe;
+                $('u-emp-poste').value = f.poste; $('u-emp-contrat').value = f.type_contrat; $('u-emp-debut').value = f.date_embauche || '';
+                $('u-emp-fin').value = f.date_fin_contrat || ''; $('u-emp-urg-nom').value = f.urgence_nom; $('u-emp-urg-tel').value = f.urgence_tel;
+            }
+        }
+        const r = me().role === 'Administrateur' ? await api('dossier_get&id=' + u.id) : { ok: false }; // dossier chargé à la demande (admin uniquement)
+        if (r.ok && enEditU === u.id) {
+            const d = r.dossier;
+            $('u-tel').value = d.telephone; $('u-naiss').value = d.date_naissance; $('u-nat').value = d.nationalite; $('u-adr').value = d.adresse;
+            $('u-piece-type').value = d.type_piece; $('u-piece-num').value = d.numero_piece; $('u-piece-exp').value = d.expiration_piece;
+        }
+        $('u-formbox').open = true; $('u-nom').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    },
+    async inviteU(id) {
+        const u = S.users.find(x => x.id === +id); if (!u || !can('users')) return;
+        if (!u.actif) return alert('Active d\'abord ce compte.');
+        if (!confirm('Envoyer à ' + u.email + ' un lien pour choisir un nouveau mot de passe ?')) return;
+        const r = await api('user_invite', { id: u.id });
+        if (!r.ok) return alert(r.error);
+        log('Lien de mot de passe envoyé à ' + u.nom);
+        annoncerInvitation(r.invitation, u.email, false);
+    },
+    async toggleU(id) {
+        const u = S.users.find(x => x.id === +id);
+        if (u.id === me().id) return alert('Tu ne peux pas désactiver ton propre compte.');
+        const r = await api('user_toggle', { id: u.id });
+        if (!r.ok) return alert(r.error);
+        await chargerUsers(); await chargerEmployes();
+        log('Utilisateur ' + (u.actif ? 'désactivé' : 'activé') + ' : ' + u.nom); // u = ancien objet, avant rechargement
+    },
+
+    /* --- services (enregistrés dans la table MySQL yodel_services) --- */
+    async addS() {
+        if (!can('services')) return;
+        const nom = $('s-nom').value.trim();
+        if (!nom) return alert('Saisis un nom de service.');
+        if (S.services.some(s => s.toLowerCase() === nom.toLowerCase())) return alert('Ce service existe déjà.');
+        const r = await api('service_add', { nom });
+        if (!r.ok) return alert(r.error);
+        await chargerServices();
+        log('Service créé : ' + nom); $('s-nom').value = ''; $('s-formbox').open = false;
+    },
+    async renS(i) {
+        if (me().role !== 'Administrateur') return; // renommer / supprimer : administrateur uniquement
+        const ancien = S.services[i], nom = (prompt('Nouveau nom du service :', ancien) || '').trim();
+        if (!nom || nom === ancien) return;
+        if (S.services.some(s => s.toLowerCase() === nom.toLowerCase())) return alert('Ce service existe déjà.');
+        const r = await api('service_rename', { ancien, nom });
+        if (!r.ok) return alert(r.error);
+        await chargerTout(); // les utilisateurs et les tâches référencent ce service
+        log('Service renommé : ' + ancien + ' → ' + nom);
+    },
+    async delS(i) {
+        if (me().role !== 'Administrateur') return; // renommer / supprimer : administrateur uniquement
+        const nom = S.services[i];
+        if (S.users.some(u => u.service === nom) || S.taches.some(t => t.service === nom)) return alert('Impossible : ce service est utilisé par des utilisateurs ou des tâches.');
+        if (!confirm('Supprimer le service ' + nom + ' ?')) return;
+        const r = await api('service_delete', { nom });
+        if (!r.ok) return alert(r.error);
+        await chargerServices();
+        log('Service supprimé : ' + nom);
+    },
+
+    /* --- chambres (enregistrées dans la table MySQL yodel_chambres) --- */
+    async saveC() {
+        if (!can('chambres_gerer')) return;
+        const numero = $('c-num').value.trim(), type = $('c-type').value, statut = $('c-statut').value;
+        const etage = $('c-etage').value.trim();
+        if (!numero) return alert('Le numéro de chambre est obligatoire.');
+        if (!TYPES_CH.includes(type)) return alert('Type de chambre invalide.');
+        if (!/^\d{1,2}$/.test(etage)) return alert('Étage invalide (nombre entier de 0 à 99).');
+        if (S.chambres.some(c => c.numero.toLowerCase() === numero.toLowerCase() && c.id !== enEditC)) return alert('Ce numéro de chambre existe déjà.');
+        const r = await api('chambre_save', { id: enEditC || 0, numero, type, etage: +etage, statut });
+        if (!r.ok) return alert(r.error);
+        await chargerChambres();
+        log((enEditC ? 'Chambre modifiée : ' : 'Chambre ajoutée : ') + numero);
+        actions.cancelC();
+    },
+    cancelC() {
+        enEditC = null; $('c-formbox').open = false; ['c-num', 'c-etage'].forEach(i => $(i).value = '');
+        $('c-type').selectedIndex = 0; $('c-statut').selectedIndex = 0;
+    },
+    editC(id) {
+        const c = S.chambres.find(x => x.id === +id); if (!c) return;
+        enEditC = c.id;
+        $('c-num').value = c.numero; $('c-type').value = c.type; $('c-etage').value = c.etage; $('c-statut').value = c.statut;
+        $('c-formbox').open = true; $('c-formbox').scrollIntoView({ behavior: 'smooth' });
+    },
+    async statutC(id, el) {
+        if (!can('chambres_gerer') || me().role === 'Administrateur') return;
+        const c = S.chambres.find(x => x.id === +id); if (!c) return;
+        const ancien = c.statut;
+        const r = await api('chambre_statut', { id: c.id, statut: el.value });
+        if (!r.ok) { alert(r.error); return chargerChambres(); }
+        await chargerChambres();
+        log('Chambre ' + c.numero + ' : ' + ancien + ' → ' + el.value);
+    },
+    async delC(id) {
+        if (!can('chambres_gerer')) return;
+        const c = S.chambres.find(x => x.id === +id);
+        if (!c || !confirm('Supprimer la chambre ' + c.numero + ' ?')) return;
+        const r = await api('chambre_delete', { id: c.id });
+        if (!r.ok) return alert(r.error);
+        await chargerChambres();
+        if (enEditC === c.id) actions.cancelC();
+        log('Chambre supprimée : ' + c.numero);
+    },
+
+    /* --- horaires de service (paramètres MySQL, servent à calculer retards et départs anticipés) --- */
+    async saveHoraires() {
+        if (!can('params')) return;
+        const debut = $('p-debut').value, fin = $('p-fin').value;
+        const ok = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+        if (!ok.test(debut) || !ok.test(fin)) return alert('Saisis une heure de début et une heure de fin valides.');
+        if (fin <= debut) return alert('L\'heure de fin doit être après l\'heure de début.');
+        const r = await api('horaires_save', { debut, fin });
+        if (!r.ok) return alert(r.error);
+        S.debut = r.debut; S.fin = r.fin;
+        log('Horaires de service : ' + r.debut + ' – ' + r.fin);
+        alert('Horaires enregistrés. Ils s\'appliquent aux prochains émargements.');
+    },
+
+    /* --- émargement (table MySQL yodel_emargements, heure fixée par le serveur) --- */
+    async emarger() {
+        if (!can('emarger') || emargEnCours) return;
+        const depart = !!(E.moi && E.moi.ouvert);
+        emargEnCours = true;
+        const r = await api(depart ? 'emargement_depart' : 'emargement_arrivee', {});
+        emargEnCours = false;
+        if (!r.ok) { alert(r.error); await chargerEmargement(); return; }
+        E.moi = r;
+        log(depart ? 'Émargement : départ' : 'Émargement : arrivée');
+    },
+    async chargerPresences() { await chargerEmargement(); },
+
+    /* --- rôles --- */
+    droit(id, el) {
+        if (!can('roles')) return;
+        const [r, p] = id.split('|');
+        if (r === 'Administrateur' && (VERROU.includes(p) || p === 'users' || p === 'services')) return;
+        if (!brouillonDroits) { brouillonDroits = {}; ROLES.forEach(x => brouillonDroits[x] = [...S.droits[x]]); }
+        brouillonDroits[r] = el.checked ? [...new Set([...brouillonDroits[r], p])] : brouillonDroits[r].filter(x => x !== p);
+        if (!nbChangementsDroits()) brouillonDroits = null; // retour à l'état initial : rien à valider
+    },
+    validerDroits() {
+        if (!can('roles') || !brouillonDroits) return;
+        const nb = nbChangementsDroits();
+        if (!nb) { brouillonDroits = null; return; }
+        if (!confirm('Appliquer ' + nb + ' modification' + (nb > 1 ? 's' : '') + ' de droits ?')) return;
+        ROLES.forEach(r => Object.keys(PERMS).forEach(p => {
+            const avant = S.droits[r].includes(p), apres = brouillonDroits[r].includes(p);
+            if (avant !== apres) log('Droit « ' + PERMS[p] + ' » ' + (apres ? 'accordé' : 'retiré') + ' au rôle ' + r);
+        }));
+        S.droits = brouillonDroits;
+        brouillonDroits = null;
+    },
+    annulerDroits() { brouillonDroits = null; },
+
+    /* --- notifications, paramètres --- */
+    async readN(id) { const n = S.notifs.find(n => n.id === +id); if (n) n.lu = true; await api('notification_read', { id: +id }); },
+    async readAll() { S.notifs.forEach(n => { n.lu = true; }); await api('notification_read', { all: true }); },
+    saveP() { S.hotel = $('p-hotel').value.trim() || 'Gestion hôtelière'; log('Nom affiché modifié : ' + S.hotel); },
+    async reset() { if (confirm('Tout réinitialiser ? Tu seras déconnecté.')) { await api('logout', {}); S = defaut(); courante = null; brouillonDroits = null; } }
+};
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b || !actions[b.dataset.act]) return;
+    Promise.resolve(actions[b.dataset.act](b.dataset.id, b)).then(render);
+});
+document.addEventListener('change', e => {
+    const el = e.target.closest('select[data-act],input[data-act]');
+    if (!el || !actions[el.dataset.act]) return;
+    Promise.resolve(actions[el.dataset.act](el.dataset.id, el)).then(render);
+});
+$('t-filtres').addEventListener('input', render);
+$('t-filtres').addEventListener('change', render);
+$('c-filtres').addEventListener('input', render);
+$('c-filtres').addEventListener('change', render);
+$('e-search').addEventListener('input', rEmployes);
+$('u-role').addEventListener('change', majBlocEmploye);
+document.addEventListener('click', e => { const b = e.target.closest('[data-aller]'); if (b && PAGES[b.dataset.aller] && peut(b.dataset.aller)) afficher(b.dataset.aller); });
+[['l-mdp', 'login'], ['l-email', 'login'], ['t-titre', 'saveT'], ['s-nom', 'addS'], ['c-num', 'saveC'], ['p-hotel', 'saveP']].forEach(([id, a]) =>
+    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') Promise.resolve(actions[a]()).then(render); }));
+
+/* ========= NAVIGATION ========= */
+const side = document.querySelector('.sidebar');
+document.querySelectorAll('.menu-item[data-page]').forEach(l => l.addEventListener('click', e => { e.preventDefault(); afficher(l.dataset.page); side.classList.remove('open'); }));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => afficher(b.dataset.goto)));
+document.querySelector('.mobile-menu').addEventListener('click', () => side.classList.toggle('open'));
+$('logout').addEventListener('click', e => { e.preventDefault(); Promise.resolve(actions.logout()).then(render); });
+
+render();
+(async () => {
+    try {
+        const r = await api('me');
+        if (r.ok && r.user) { S.session = r.user.id; await chargerTout(); }
+    } finally {
+        sessionVerifiee = true;
+        render();
+        document.body.classList.add('pret');
+        // Actualisation automatique (30 s) des notifications et de l'historique, partagés entre utilisateurs
+        const empreinte = () => S.notifs.filter(n => !n.lu).length + ':' + (S.notifs[0] ? S.notifs[0].id : 0) + ':' + (S.histo[0] && S.histo[0].id || 0) + ':' +
+            S.taches.map(t => t.id + t.statut + t.aff.join('.')).join() + ':' + S.chambres.map(c => c.id + c.statut).join() + ':' +
+            (E.auj ? E.auj.lignes.map(l => l.arrivee + (l.depart || '')).join() + E.auj.absents.length : '') + ':' + JSON.stringify(E.moi && [E.moi.ouvert, E.moi.aujourdhui]);
+        setInterval(async () => {
+            if (!S.session || document.hidden) return;
+            const avant = empreinte();
+            await Promise.all([chargerNotifs(), chargerHisto(), chargerTaches(), chargerChambres(), chargerEmargement()]);
+            if (avant !== empreinte()) render();
+        }, 30000);
+        // Retrouver la page ouverte avant l'actualisation (si ce profil y a toujours droit)
+        try {
+            const p = sessionStorage.getItem('yodel_page');
+            if (me() && p && PAGES[p] && peut(p)) afficher(p);
+        } catch (e) {}
+    }
+})();
+</script>
+
+
+
+</body>
+</html>

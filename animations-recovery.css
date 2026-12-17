@@ -1,0 +1,61 @@
+/* Yodel - animations des pages de récupération (reconnexion.html, nouveau-mdp.html) */
+
+/* En-tête : soulignement animé des liens */
+.nav-links a:not(.nav-login) { position: relative; }
+.nav-links a:not(.nav-login)::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: #d7a88e; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.nav-links a:not(.nav-login):hover::after { transform: scaleX(1); }
+
+/* Fond : dégradé qui ondule + bulles lumineuses */
+main {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%;
+    animation: degrade 16s ease-in-out infinite;
+}
+main::before, main::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+main::before { width: 440px; height: 440px; right: -120px; top: -140px; background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%); animation: orbe 9s ease-in-out infinite; }
+main::after { width: 320px; height: 320px; left: -90px; bottom: -110px; background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%); animation: orbe 12s ease-in-out infinite reverse; }
+
+/* Carte : entrée en douceur, puis les blocs apparaissent l'un après l'autre */
+.recovery-card { position: relative; z-index: 1; animation: carte .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+.recovery-card > *:not(.alert) { animation: apparait .6s ease backwards; }
+.recovery-card > *:nth-child(1) { animation-delay: .2s; }
+.recovery-card > *:nth-child(2) { animation-delay: .3s; }
+.recovery-card > *:nth-child(3) { animation-delay: .4s; }
+.recovery-card > *:nth-child(4) { animation-delay: .5s; }
+.recovery-card > *:nth-child(5) { animation-delay: .6s; }
+.recovery-icon { animation: flotte 4.5s ease-in-out infinite; }
+
+/* Champs, bouton et messages */
+.recovery-card input { transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.recovery-card input:focus { transform: translateY(-1px); }
+.recovery-submit { position: relative; overflow: hidden; }
+.recovery-submit::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.recovery-submit:hover::after { left: 130%; }
+.alert.show { animation: glisse .45s ease; }
+.alert.err.show { animation: secoue .45s ease; }
+
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes orbe { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-40px, 30px) scale(1.12); } }
+@keyframes carte { from { opacity: 0; transform: translateY(34px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes glisse { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes secoue { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes apparaitDoux { from { opacity: 0; } to { opacity: 1; } }
+
+/* Système réglé sur « réduire les animations » : on garde les fondus, on coupe les mouvements décoratifs */
+@media (prefers-reduced-motion: reduce) {
+    main, main::before, main::after, .recovery-icon, .alert.err.show { animation: none; }
+    .recovery-card { animation-name: apparaitDoux; }
+    .recovery-card > *:not(.alert) { animation-name: apparaitDoux; }
+    .alert.show { animation-name: apparaitDoux; }
+    .recovery-card input:focus { transform: none; }
+}

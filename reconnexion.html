@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yodel - Récupération de mot de passe</title>
+
+    <style>
+        :root {
+            --marron-fonce: #2b160f;
+            --marron-noir: #3a1d14;
+            --marron: #5c2d1f;
+            --marron-moyen: #74402e;
+            --marron-clair: #96644f;
+            --creme: #faf5f1;
+            --beige: #ead8cc;
+            --beige-clair: #f3e7df;
+            --blanc: #ffffff;
+            --texte: #33211b;
+            --texte-secondaire: #765f55;
+            --bordure: #e4d3c8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--creme);
+            color: var(--texte);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .site-header {
+            background: var(--marron-fonce);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blanc);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #d7a88e;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: #ead8cc;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--blanc);
+        }
+
+        .nav-login {
+            background: var(--blanc);
+            color: var(--marron-fonce) !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .nav-login:hover {
+            background: var(--beige);
+        }
+
+        /* MAIN */
+        main {
+            flex: 1;
+            min-height: calc(100vh - 75px);
+            padding: 70px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--marron-fonce), var(--marron));
+        }
+
+        /* CARTE RECUPERATION */
+        .recovery-card {
+            width: 100%;
+            max-width: 470px;
+            padding: 42px;
+            background: var(--blanc);
+            border: 1px solid var(--bordure);
+            border-radius: 18px;
+            box-shadow: 0 25px 60px rgba(43, 22, 15, 0.25);
+        }
+
+        .recovery-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .recovery-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--beige-clair);
+            border-radius: 14px;
+            font-size: 26px;
+        }
+
+        .recovery-header h1 {
+            margin: 0 0 10px;
+            color: var(--marron-fonce);
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .recovery-header p {
+            margin: 0;
+            color: var(--texte-secondaire);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--texte);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 13px 15px;
+            background: var(--blanc);
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            color: var(--texte);
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        input[type="email"]:focus {
+            border-color: var(--marron);
+            box-shadow: 0 0 0 3px rgba(92, 45, 31, 0.10);
+        }
+
+        .recovery-submit {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--marron-fonce);
+            color: var(--blanc);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .recovery-submit:hover {
+            background: var(--marron);
+            transform: translateY(-1px);
+        }
+
+        .back-to-login {
+            text-align: center;
+            font-size: 14px;
+            color: var(--texte-secondaire);
+        }
+
+        .back-to-login a {
+            color: var(--marron);
+            font-weight: 700;
+        }
+
+        .back-to-login a:hover {
+            text-decoration: underline;
+        }
+
+        .alert { display: none; margin-bottom: 20px; padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+        .alert.show { display: block; }
+        .alert.ok { background: #eef7ee; border: 1px solid #b9dcb9; color: #1f5a1f; }
+        .alert.err { background: #fbeeee; border: 1px solid #e6b8b8; color: #8a2222; }
+        .alert a { color: inherit; font-weight: 700; word-break: break-all; text-decoration: underline; }
+        .recovery-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .navbar { flex-direction: column; padding: 18px 20px; gap: 15px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            main { padding: 45px 20px; }
+            .recovery-card { padding: 30px 22px; }
+        }
+    </style>
+    <link rel="stylesheet" href="animations-recovery.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="./index.html" class="logo">Yo<span>del</span></a>
+            <nav class="nav-links">
+                <a href="./index.html">Accueil</a>
+                <a href="./propos.html">À propos</a>
+                <a href="./contact.html">Contact</a>
+                <a href="./connexion.html" class="nav-login">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+        <div class="recovery-card">
+            <div class="recovery-header">
+                <div class="recovery-icon">🔄</div>
+                <h1>Mot de passe oublié ?</h1>
+                <p>Entrez votre adresse email ci-dessous. Nous vous enverrons les instructions pour réinitialiser votre mot de passe.</p>
+            </div>
+
+            <div id="alert" class="alert" role="status"></div>
+
+            <form id="recoveryForm">
+                <div class="form-group">
+                    <label for="email" class="form-label">Adresse email</label>
+                    <input type="email" id="email" name="email" placeholder="votre@email.com" autocomplete="email" required>
+                </div>
+
+                <button type="submit" class="recovery-submit">Envoyer les instructions</button>
+
+                <div class="back-to-login">
+                    <p>Vous vous souvenez de votre mot de passe ? <a href="./connexion.html">Se connecter</a></p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+    const form = document.getElementById('recoveryForm');
+    const alerte = document.getElementById('alert');
+    const bouton = form.querySelector('button[type="submit"]');
+
+    function afficher(type, html) {
+        alerte.className = 'alert show ' + type;
+        alerte.innerHTML = html;
+    }
+    function echapper(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        bouton.disabled = true;
+        bouton.textContent = 'Envoi en cours…';
+        try {
+            const res = await fetch('api.php?action=password_forgot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Une erreur est survenue.');
+            let msg = 'Si un compte existe avec cette adresse, un lien de réinitialisation vient d\'être envoyé. Il est valable 30 minutes.';
+            // Mode local (XAMPP) : l'API renvoie le lien directement, faute de serveur e-mail
+            if (data.dev_link) msg += '<br><br><strong>Mode local :</strong> <a href="' + echapper(data.dev_link) + '">ouvrir le lien de réinitialisation</a>';
+            afficher('ok', msg);
+            form.reset();
+        } catch (err) {
+            afficher('err', echapper(err.message || 'Impossible de contacter le serveur.'));
+        } finally {
+            bouton.disabled = false;
+            bouton.textContent = 'Envoyer les instructions';
+        }
+    });
+    </script>
+</body>
+</html>

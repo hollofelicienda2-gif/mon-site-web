@@ -1,0 +1,144 @@
+/* ============================================================
+   Yodel - animations (accueil, à propos, et réutilisable sur les autres pages)
+   Se charge APRÈS le <style> de la page. Désactivé si le visiteur
+   a demandé « réduire les animations » dans son système.
+   ============================================================ */
+
+/* ---------- Barre de progression de lecture ---------- */
+.scroll-progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2000;
+    background: linear-gradient(90deg, #d7a88e, #ffffff);
+    transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+
+/* ---------- En-tête : ombre au défilement + soulignement animé des liens ---------- */
+.site-header { transition: box-shadow .3s ease, background .3s ease; }
+.site-header.scrolled { box-shadow: 0 8px 26px rgba(0, 0, 0, .28); }
+.nav-links a:not(.nav-login) { position: relative; }
+.nav-links a:not(.nav-login)::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: #d7a88e; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.nav-links a:not(.nav-login):hover::after,
+.nav-links a.active::after { transform: scaleX(1); }
+
+/* ---------- Héros : dégradé qui bouge + bulles lumineuses flottantes ---------- */
+.hero, .about-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%;
+    animation: degrade 16s ease-in-out infinite;
+}
+.hero::before, .about-hero::before, .hero::after, .about-hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+}
+.hero::before, .about-hero::before {
+    width: 460px; height: 460px; right: -130px; top: -150px;
+    background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%);
+    animation: orbe 9s ease-in-out infinite;
+}
+.hero::after, .about-hero::after {
+    width: 320px; height: 320px; left: -90px; bottom: -120px;
+    background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%);
+    animation: orbe 12s ease-in-out infinite reverse;
+}
+.hero > .container, .about-hero > .container { position: relative; z-index: 1; }
+
+.cta, .about-cta {
+    background-size: 220% 220%; animation: degrade 18s ease-in-out infinite;
+}
+
+/* ---------- Texte qui s'écrit tout seul ---------- */
+.typed-line {
+    font-size: clamp(20px, 3vw, 30px); font-weight: 700; color: #ffffff;
+    margin: 0 0 24px; min-height: 1.5em; line-height: 1.4;
+}
+.typed-line .typed {
+    color: #f0c9ae; padding-right: 4px; border-right: 3px solid #d7a88e;
+    animation: curseur .8s steps(1) infinite;
+}
+
+/* ---------- Bandeau d'écriture qui défile ---------- */
+.marquee { overflow: hidden; background: var(--marron-noir); border-top: 1px solid rgba(255, 255, 255, .08); border-bottom: 1px solid rgba(255, 255, 255, .08); padding: 16px 0; }
+.marquee-track { display: flex; width: max-content; animation: defile 32s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track span {
+    color: #ead8cc; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    white-space: nowrap; padding: 0 26px; display: inline-flex; align-items: center; gap: 52px;
+}
+.marquee-track span::after { content: "✦"; color: #d7a88e; font-size: 13px; }
+
+/* ---------- Apparition progressive au défilement ---------- */
+[data-reveal]:not(.visible) { opacity: 0; transform: translateY(30px); }
+[data-reveal].visible { animation: apparait .75s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: var(--d, 0s); }
+
+/* ---------- Détails vivants ---------- */
+.card-icon, .role-icon, .number { transition: transform .35s ease; }
+.card:hover .card-icon, .role-card:hover .role-icon { transform: rotate(-8deg) scale(1.12); }
+.objectif-card:hover .number { transform: scale(1.15); }
+.vision-icon { animation: flotte 5s ease-in-out infinite; }
+
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.btn:hover::after { left: 130%; }
+.cta .btn, .about-cta .btn { animation: pulse 2.6s ease-in-out infinite; }
+
+/* ---------- Images clés ---------- */
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes orbe { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-40px, 30px) scale(1.12); } }
+@keyframes curseur { 50% { border-color: transparent; } }
+@keyframes defile { to { transform: translateX(-50%); } }
+@keyframes apparait { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .45); } 50% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
+
+/* ---------- Page Contact ---------- */
+.contact-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%; animation: degrade 16s ease-in-out infinite;
+}
+.contact-hero::before, .contact-hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.contact-hero::before { width: 420px; height: 420px; right: -120px; top: -150px; background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%); animation: orbe 9s ease-in-out infinite; }
+.contact-hero::after { width: 300px; height: 300px; left: -90px; bottom: -120px; background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%); animation: orbe 12s ease-in-out infinite reverse; }
+.contact-hero > * { position: relative; z-index: 1; }
+.contact-hero .typed-line { margin: 0 auto 22px; }
+/* la page Contact style déjà « .contact-hero span » (pastille) : on l'annule pour le texte qui s'écrit */
+.contact-hero .typed-line .typed { display: inline; margin: 0; padding: 0 4px 0 0; background: none; border-radius: 0; font-size: inherit; text-transform: none; letter-spacing: normal; }
+
+.info-item { transition: transform .3s ease; }
+.info-item:hover { transform: translateX(6px); }
+.info-icon { transition: transform .35s ease; }
+.info-item:hover .info-icon { transform: scale(1.15) rotate(-6deg); }
+.contact-form { transition: box-shadow .35s ease, transform .35s ease; }
+.contact-form:hover { box-shadow: 0 18px 44px rgba(43, 22, 15, .13); }
+.form-group label { transition: color .25s ease; }
+.form-group:focus-within label { color: var(--marron); }
+.submit-btn { position: relative; overflow: hidden; }
+.submit-btn::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.submit-btn:hover::after { left: 130%; }
+.form-alert.show { animation: glisse .45s ease; }
+@keyframes glisse { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Accessibilité : visiteurs dont le système demande « réduire les animations » ----------
+   Sous Windows, cette option est souvent activée (économie de batterie, « Afficher les animations » désactivé).
+   On garde l'essentiel (texte qui s'écrit, bandeau, fondus) et on coupe les mouvements décoratifs. */
+@media (prefers-reduced-motion: reduce) {
+    .hero, .about-hero, .contact-hero, .cta, .about-cta { animation: none; }
+    .hero::before, .hero::after, .about-hero::before, .about-hero::after, .contact-hero::before, .contact-hero::after { animation: none; }
+    .vision-icon, .cta .btn, .about-cta .btn { animation: none; }
+    .card:hover .card-icon, .role-card:hover .role-icon, .objectif-card:hover .number { transform: none; }
+    [data-reveal]:not(.visible) { transform: none; }
+    .info-item:hover, .info-item:hover .info-icon { transform: none; }
+    [data-reveal].visible { animation-name: apparaitDoux; }
+    .marquee-track { animation-duration: 60s; }
+}
+@keyframes apparaitDoux { from { opacity: 0; } to { opacity: 1; } }

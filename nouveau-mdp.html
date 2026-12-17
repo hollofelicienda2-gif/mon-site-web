@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yodel - Nouveau mot de passe</title>
+
+    <style>
+        :root {
+            --marron-fonce: #2b160f;
+            --marron-noir: #3a1d14;
+            --marron: #5c2d1f;
+            --marron-moyen: #74402e;
+            --marron-clair: #96644f;
+            --creme: #faf5f1;
+            --beige: #ead8cc;
+            --beige-clair: #f3e7df;
+            --blanc: #ffffff;
+            --texte: #33211b;
+            --texte-secondaire: #765f55;
+            --bordure: #e4d3c8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--creme);
+            color: var(--texte);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .site-header {
+            background: var(--marron-fonce);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blanc);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #d7a88e;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: #ead8cc;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--blanc);
+        }
+
+        .nav-login {
+            background: var(--blanc);
+            color: var(--marron-fonce) !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .nav-login:hover {
+            background: var(--beige);
+        }
+
+        /* MAIN */
+        main {
+            flex: 1;
+            min-height: calc(100vh - 75px);
+            padding: 70px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--marron-fonce), var(--marron));
+        }
+
+        /* CARTE RECUPERATION */
+        .recovery-card {
+            width: 100%;
+            max-width: 470px;
+            padding: 42px;
+            background: var(--blanc);
+            border: 1px solid var(--bordure);
+            border-radius: 18px;
+            box-shadow: 0 25px 60px rgba(43, 22, 15, 0.25);
+        }
+
+        .recovery-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .recovery-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--beige-clair);
+            border-radius: 14px;
+            font-size: 26px;
+        }
+
+        .recovery-header h1 {
+            margin: 0 0 10px;
+            color: var(--marron-fonce);
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .recovery-header p {
+            margin: 0;
+            color: var(--texte-secondaire);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--texte);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 13px 15px;
+            background: var(--blanc);
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            color: var(--texte);
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        input[type="password"]:focus, input[type="text"]:focus {
+            border-color: var(--marron);
+            box-shadow: 0 0 0 3px rgba(92, 45, 31, 0.10);
+        }
+
+        .recovery-submit {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--marron-fonce);
+            color: var(--blanc);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .recovery-submit:hover {
+            background: var(--marron);
+            transform: translateY(-1px);
+        }
+
+        .back-to-login {
+            text-align: center;
+            font-size: 14px;
+            color: var(--texte-secondaire);
+        }
+
+        .back-to-login a {
+            color: var(--marron);
+            font-weight: 700;
+        }
+
+        .back-to-login a:hover {
+            text-decoration: underline;
+        }
+
+        .alert { display: none; margin-bottom: 20px; padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+        .alert.show { display: block; }
+        .alert.ok { background: #eef7ee; border: 1px solid #b9dcb9; color: #1f5a1f; }
+        .alert.err { background: #fbeeee; border: 1px solid #e6b8b8; color: #8a2222; }
+        .alert a { color: inherit; font-weight: 700; word-break: break-all; text-decoration: underline; }
+        .recovery-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .navbar { flex-direction: column; padding: 18px 20px; gap: 15px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            main { padding: 45px 20px; }
+            .recovery-card { padding: 30px 22px; }
+        }
+    </style>
+    <style id="yodel-animations">
+/* Yodel - animations des pages de récupération (reconnexion.html, nouveau-mdp.html) */
+
+/* En-tête : soulignement animé des liens */
+.nav-links a:not(.nav-login) { position: relative; }
+.nav-links a:not(.nav-login)::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: #d7a88e; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.nav-links a:not(.nav-login):hover::after { transform: scaleX(1); }
+
+/* Fond : dégradé qui ondule + bulles lumineuses */
+main {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%;
+    animation: degrade 16s ease-in-out infinite;
+}
+main::before, main::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+main::before { width: 440px; height: 440px; right: -120px; top: -140px; background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%); animation: orbe 9s ease-in-out infinite; }
+main::after { width: 320px; height: 320px; left: -90px; bottom: -110px; background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%); animation: orbe 12s ease-in-out infinite reverse; }
+
+/* Carte : entrée en douceur, puis les blocs apparaissent l'un après l'autre */
+.recovery-card { position: relative; z-index: 1; animation: carte .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+.recovery-card > *:not(.alert) { animation: apparait .6s ease backwards; }
+.recovery-card > *:nth-child(1) { animation-delay: .2s; }
+.recovery-card > *:nth-child(2) { animation-delay: .3s; }
+.recovery-card > *:nth-child(3) { animation-delay: .4s; }
+.recovery-card > *:nth-child(4) { animation-delay: .5s; }
+.recovery-card > *:nth-child(5) { animation-delay: .6s; }
+.recovery-icon { animation: flotte 4.5s ease-in-out infinite; }
+
+/* Champs, bouton et messages */
+.recovery-card input { transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.recovery-card input:focus { transform: translateY(-1px); }
+.recovery-submit { position: relative; overflow: hidden; }
+.recovery-submit::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.recovery-submit:hover::after { left: 130%; }
+.alert.show { animation: glisse .45s ease; }
+.alert.err.show { animation: secoue .45s ease; }
+
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes orbe { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-40px, 30px) scale(1.12); } }
+@keyframes carte { from { opacity: 0; transform: translateY(34px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes glisse { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes secoue { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes apparaitDoux { from { opacity: 0; } to { opacity: 1; } }
+
+/* Système réglé sur « réduire les animations » : on garde les fondus, on coupe les mouvements décoratifs */
+@media (prefers-reduced-motion: reduce) {
+    main, main::before, main::after, .recovery-icon, .alert.err.show { animation: none; }
+    .recovery-card { animation-name: apparaitDoux; }
+    .recovery-card > *:not(.alert) { animation-name: apparaitDoux; }
+    .alert.show { animation-name: apparaitDoux; }
+    .recovery-card input:focus { transform: none; }
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="./index.html" class="logo">Yo<span>del</span></a>
+            <nav class="nav-links">
+                <a href="./index.html">Accueil</a>
+                <a href="./propos.html">À propos</a>
+                <a href="./contact.html">Contact</a>
+                <a href="./connexion.html" class="nav-login">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+        <div class="recovery-card">
+            <div class="recovery-header">
+                <div class="recovery-icon">🔑</div>
+                <h1 id="titre">Nouveau mot de passe</h1>
+                <p id="sous-titre">Vérification du lien…</p>
+            </div>
+
+            <div id="alert" class="alert" role="status"></div>
+
+            <form id="resetForm" style="display:none" novalidate>
+                <div class="form-group">
+                    <label for="nouveau" class="form-label">Nouveau mot de passe</label>
+                    <input type="password" id="nouveau" autocomplete="new-password" minlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmation" class="form-label">Confirmer le mot de passe</label>
+                    <input type="password" id="confirmation" autocomplete="new-password" minlength="10" required>
+                </div>
+                <button type="submit" class="recovery-submit">Enregistrer le mot de passe</button>
+            </form>
+
+            <div class="back-to-login" id="liens"></div>
+        </div>
+    </main>
+
+    <script>
+    const MDP_MIN = 10;
+    const params = new URLSearchParams(location.search);
+    const token = params.get('token') || '';
+    if (token) history.replaceState(null, '', location.pathname); // retire le jeton de la barre d'adresse
+
+    const el = id => document.getElementById(id);
+    const form = el('resetForm'), alerte = el('alert'), liens = el('liens');
+
+    function afficher(type, texte) { alerte.className = 'alert show ' + type; alerte.textContent = texte; }
+    async function api(action, data) {
+        const res = await fetch('api.php?action=' + action, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin', body: JSON.stringify(data)
+        });
+        return res.json();
+    }
+    function lienInvalide() {
+        el('titre').textContent = 'Lien invalide ou expiré';
+        el('sous-titre').textContent = 'Ce lien n\'est plus utilisable (il a expiré ou a déjà été utilisé).';
+        liens.innerHTML = '<p><a href="./reconnexion.html">Faire une nouvelle demande</a></p>';
+    }
+
+    (async () => {
+        try {
+            const r = token ? await api('password_reset_check', { token }) : { valide: false };
+            if (!r.valide) return lienInvalide();
+            el('sous-titre').textContent = 'Choisis un nouveau mot de passe (' + MDP_MIN + ' caractères minimum).';
+            form.style.display = 'block';
+            el('nouveau').focus();
+        } catch (e) {
+            el('sous-titre').textContent = '';
+            afficher('err', 'Impossible de contacter le serveur.');
+        }
+    })();
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nv = el('nouveau').value, conf = el('confirmation').value;
+        if (nv.length < MDP_MIN) return afficher('err', 'Le mot de passe doit contenir au moins ' + MDP_MIN + ' caractères.');
+        if (nv !== conf) return afficher('err', 'Les deux mots de passe ne correspondent pas.');
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        try {
+            const r = await api('password_reset', { token, nouveau: nv });
+            if (!r.ok) { afficher('err', r.error || 'Une erreur est survenue.'); btn.disabled = false; return; }
+            form.style.display = 'none';
+            alerte.className = 'alert';
+            el('titre').textContent = 'Mot de passe modifié';
+            el('sous-titre').textContent = 'Tu peux maintenant te connecter avec ton nouveau mot de passe.';
+            liens.innerHTML = '<p><a href="./connexion.html" class="btn-retour">Se connecter</a></p>';
+        } catch (err) {
+            afficher('err', 'Impossible de contacter le serveur.');
+            btn.disabled = false;
+        }
+    });
+    </script>
+</body>
+</html>

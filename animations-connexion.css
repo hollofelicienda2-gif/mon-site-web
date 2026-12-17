@@ -1,0 +1,64 @@
+/* Yodel - animations de l'écran de connexion (connexion.html).
+   Volontairement limité à l'écran de connexion et à l'en-tête : le tableau de bord n'est pas modifié. */
+
+/* En-tête : soulignement animé des liens */
+.site-header .nav-links a:not(.nav-login) { position: relative; }
+.site-header .nav-links a:not(.nav-login)::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+    background: #d7a88e; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.site-header .nav-links a:not(.nav-login):hover::after { transform: scaleX(1); }
+
+/* Fond : dégradé qui ondule + bulles lumineuses */
+.login {
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--marron-fonce), var(--marron), var(--marron-fonce));
+    background-size: 220% 220%;
+    animation: degrade 16s ease-in-out infinite;
+}
+.login::before, .login::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.login::before { width: 440px; height: 440px; right: -120px; top: -140px; background: radial-gradient(circle, rgba(215, 168, 142, .38), transparent 70%); animation: orbe 9s ease-in-out infinite; }
+.login::after { width: 320px; height: 320px; left: -90px; bottom: -110px; background: radial-gradient(circle, rgba(255, 255, 255, .13), transparent 70%); animation: orbe 12s ease-in-out infinite reverse; }
+
+/* Carte : entrée en douceur, puis les éléments apparaissent l'un après l'autre */
+.login-box { position: relative; z-index: 1; box-shadow: 0 25px 60px rgba(0, 0, 0, .3); animation: carte .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+.login-box > * { animation: apparait .6s ease backwards; }
+.login-box > *:nth-child(1) { animation-delay: .15s; }
+.login-box > *:nth-child(2) { animation-delay: .22s; }
+.login-box > *:nth-child(3) { animation-delay: .29s; }
+.login-box > *:nth-child(4) { animation-delay: .36s; }
+.login-box > *:nth-child(5) { animation-delay: .43s; }
+.login-box > *:nth-child(6) { animation-delay: .5s; }
+.login-box > *:nth-child(7) { animation-delay: .57s; }
+.login-box > *:nth-child(8) { animation-delay: .64s; }
+.login-box > *:nth-child(9) { animation-delay: .71s; }
+.login-box .logo-icon { animation: flotte 5s ease-in-out infinite; }
+
+/* Champs et bouton */
+.login-box input { transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.login-box input:focus { outline: none; border-color: var(--marron); box-shadow: 0 0 0 3px rgba(92, 45, 31, .12); transform: translateY(-1px); }
+.login-box .btn { position: relative; overflow: hidden; transition: background .3s ease, transform .3s ease; }
+.login-box .btn:hover { transform: translateY(-2px); }
+.login-box .btn::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+}
+.login-box .btn:hover::after { left: 130%; }
+.login-box .err:not(:empty) { animation: secoue .45s ease; }
+
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes orbe { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-40px, 30px) scale(1.12); } }
+@keyframes carte { from { opacity: 0; transform: translateY(34px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes apparait { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes secoue { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Système réglé sur « réduire les animations » : on garde les apparitions en fondu, on coupe les mouvements décoratifs */
+@media (prefers-reduced-motion: reduce) {
+    .login, .login::before, .login::after, .login-box .logo-icon, .login-box .err:not(:empty) { animation: none; }
+    .login-box { animation-name: apparaitDoux; }
+    .login-box > * { animation-name: apparaitDoux; }
+    .login-box input:focus, .login-box .btn:hover { transform: none; }
+}
+@keyframes apparaitDoux { from { opacity: 0; } to { opacity: 1; } }
